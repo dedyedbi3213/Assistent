@@ -6,6 +6,9 @@
     // Draait in UTC: 04:00–22:55 UTC = 05:00–23:55 CET (winter) / 06:00–00:55 CEST (zomer)
     "crons": ["*/5 4-22 * * *"]
   },
+  "vars": {
+    "NTFY_TOPIC": "Egb3rt"
+  },
   "d1_databases": [
     {
       "binding": "DB",
