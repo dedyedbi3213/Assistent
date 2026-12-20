@@ -990,7 +990,7 @@
         <label class="block text-xs font-semibold">Telefoonmeldingen (ntfy)</label>
         <input id="input-ntfy-topic" type="text" placeholder="Bijv. Egb3rt" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
         <p class="text-[11px] opacity-70 leading-relaxed">
-          Zuinig ingericht: AI-verhalen en sectoren worden alleen aangemaakt als jij erop klikt, en dagplannen blijven lokaal gecachet per datum.
+          Meldingen komen van de server en werken ook als de app dicht is; ze volgen deze instellingen automatisch. Zuinig ingericht: AI-verhalen en sectoren worden alleen aangemaakt als jij erop klikt, en dagplannen blijven lokaal gecachet per datum.
         </p>
       </div>
 
@@ -1285,6 +1285,48 @@
       } catch (e) {
         console.error(e);
       }
+      syncToWorker();
+    }
+
+    // Stuurt de instellingen die de server nodig heeft voor meldingen (ook als de app dicht is).
+    let syncTimer = null;
+    function syncToWorker() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        if (!GEMINI_WORKER_URL) return;
+        try {
+          const story = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
+          const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
+          const goals = (state.activeGoalIds || []).slice(0, 2).map(id => {
+            const g = getGoalById(id);
+            return { title: g.title, subject: g.subject, trigger: g.trigger };
+          });
+          const dayPlans = {};
+          Object.entries(dayPlanCache || {}).forEach(([iso, p]) => {
+            if (p && (p.phonePush || p.plan)) dayPlans[iso] = p.phonePush || p.plan;
+          });
+          const payload = {
+            breakMins: parseInt(state.breakMins, 10) || 45,
+            leadMins: parseInt(state.leadMins, 10) || 10,
+            ntfyTopic: (state.ntfyTopic || '').trim(),
+            goals,
+            storyTitle: String(story.title || '').split('—')[0].trim(),
+            sectorTitle: String(sector.headline || '').replace('Kijk eens naar ', ''),
+            dayPlans
+          };
+          const json = JSON.stringify(payload);
+          if (localStorage.getItem('zen_last_sync') === json) return; // niets veranderd: geen KV-write
+          const res = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: json
+          });
+          if (res.ok) localStorage.setItem('zen_last_sync', json);
+          else console.warn('sync mislukt', res.status);
+        } catch (e) {
+          console.warn('sync mislukt:', e);
+        }
+      }, 800);
     }
 
     function saveDayPlanCache() {
@@ -1295,6 +1337,7 @@
       } catch (e) {
         console.error(e);
       }
+      syncToWorker();
     }
 
     function playChime() {
@@ -1845,7 +1888,7 @@
             notifyBody,
             target.actionType ? 'Open blok' : 'Start timer',
             startBtn?.onclick,
-            true
+            false
           );
         }
       }
@@ -2536,7 +2579,7 @@
       updateTimerUI();
       switchTab('agenda');
 
-      setTimeout(() => maybeSendMorningPlan(), 800);
+      setTimeout(() => syncToWorker(), 1200);
 
       setInterval(() => {
         updateClocksAndDeviceLabel();
