@@ -19,7 +19,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: rgba(255,255,255,0.15); }
-    html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; width: 100%; height: auto; overflow-x: hidden; overflow-y: scroll; }
     html, body { margin: 0; padding: 0; }
     body {
       min-height: 100vh;
@@ -28,6 +28,12 @@
       color: var(--fg-main);
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: auto;
+      width: 100%;
+      height: auto !important;
+      overflow-x: hidden;
+      overflow-y: visible !important;
+      -webkit-overflow-scrolling: touch;
+      position: static !important;
     }
     h1, h2, h3, p, ul, li, figure, blockquote { margin: 0; }
     ul { list-style: none; padding: 0; }
@@ -36,7 +42,6 @@
     button, [role="button"] { cursor: pointer; }
     svg { display: block; width: 18px; height: 18px; flex-shrink: 0; }
 
-    /* Basis Tailwind-achtige utilityklassen voor de originele opmaak */
     .hidden { display: none !important; }
     .block { display: block; }
     .flex { display: flex; }
@@ -132,6 +137,7 @@
 
     .text-\[\#000000\] { color: #000000; }
     .text-\[\#FFFFFF\] { color: #FFFFFF; }
+    .text-\[\#FFFFFF\]\/70 { color: rgba(255, 255, 255, 0.7); }
     .text-\[\#FFFFFF\]\/75 { color: rgba(255, 255, 255, 0.75); }
     .text-\[\#FFFFFF\]\/80 { color: rgba(255, 255, 255, 0.8); }
     .text-\[\#FFFFFF\]\/85 { color: rgba(255, 255, 255, 0.85); }
@@ -204,8 +210,6 @@
     .relative { position: relative; }
     .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
     .top-0 { top: 0; }
-    .top-16 { top: 4rem; }
-    .bottom-0 { bottom: 0; }
     .bottom-20 { bottom: 5rem; }
     .left-4 { left: 1rem; }
     .right-4 { right: 1rem; }
@@ -214,13 +218,11 @@
     .z-30 { z-index: 30; }
     .z-40 { z-index: 40; }
     .z-50 { z-index: 50; }
-    .pointer-events-none { pointer-events: none; }
     .backdrop-blur-md { backdrop-filter: blur(12px); }
-    .backdrop-blur-xs { backdrop-filter: blur(4px); }
     .max-h-\[88vh\] { max-height: 88vh; }
     .max-h-\[90vh\] { max-height: 90vh; }
 
-    textarea, input[type="text"], input[type="time"], select {
+    textarea, input[type="text"], input[type="password"], input[type="time"], select {
       background-color: #000000;
       color: #FFFFFF;
       border: 1px solid rgba(255,255,255,0.2);
@@ -233,125 +235,33 @@
       background-color: #FFFFFF;
       color: #000000;
     }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    .book-prose {
-      font-family: Georgia, Cambria, "Times New Roman", Times, serif;
-      font-size: 16px;
-      opacity: 0.95;
-    }
-    .book-prose p {
-      margin-bottom: 1.35rem;
-      line-height: 1.85;
-    }
+    .book-prose { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 16px; opacity: 0.95; }
+    .book-prose p { margin-bottom: 1.35rem; line-height: 1.85; }
     .book-prose p:first-of-type::first-letter {
-      float: left;
-      font-size: 3rem;
-      line-height: 0.85;
-      padding-right: 0.55rem;
-      padding-top: 0.2rem;
-      font-weight: 700;
-    }
-
-    /* ===== App shell: layout + scroll altijd mogelijk ===== */
-    html {
-      width: 100%;
-      height: auto;
-      overflow-x: hidden;
-      overflow-y: scroll; /* altijd scrollbar-ruimte, scrollen werkt */
-    }
-    body {
-      width: 100%;
-      height: auto !important;
-      min-height: 100vh;
-      overflow-x: hidden;
-      overflow-y: visible !important;
-      margin: 0;
-      padding: 0;
-      -webkit-overflow-scrolling: touch;
-      position: static !important;
+      float: left; font-size: 3rem; line-height: 0.85; padding-right: 0.55rem; padding-top: 0.2rem; font-weight: 700;
     }
 
     #app-shell {
-      width: 100%;
-      max-width: 480px;
-      margin-left: auto;
-      margin-right: auto;
-      min-height: 100vh;
-      height: auto !important;
-      overflow: visible !important;
-      display: flex;
-      flex-direction: column;
-      background-color: #000000;
-      color: #FFFFFF;
-      position: relative;
-      box-sizing: border-box;
+      width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh;
+      display: flex; flex-direction: column; background-color: #000000; color: #FFFFFF; position: relative;
     }
-    body.light-mode #app-shell {
-      background-color: #FFFFFF;
-      color: #000000;
-    }
-
-    /* Middenkolom */
-    #app-shell > div:nth-child(2) {
-      min-width: 0;
-      width: 100%;
-      height: auto !important;
-      overflow: visible !important;
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-    }
-
-    #feed-container {
-      flex: 1 1 auto;
-      min-width: 0;
-      width: 100%;
-      height: auto !important;
-      overflow: visible !important;
-      padding: 1.25rem 14px 6rem;
-      box-sizing: border-box;
-    }
-
+    body.light-mode #app-shell { background-color: #FFFFFF; color: #000000; }
+    #app-shell > div:nth-child(2) { min-width: 0; width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; }
+    #feed-container { flex: 1 1 auto; min-width: 0; width: 100%; padding: 1.25rem 14px 6rem; }
     #bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      z-index: 30;
-      height: 4rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      padding: 0 0.5rem;
-      background-color: rgba(0, 0, 0, 0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid #263244;
-      box-sizing: border-box;
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 30;
+      height: 4rem; display: flex; align-items: center; justify-content: space-around; padding: 0 0.5rem;
+      background-color: rgba(0, 0, 0, 0.95); backdrop-filter: blur(12px); border-top: 1px solid #263244;
     }
-    body.light-mode #bottom-nav {
-      background-color: rgba(255, 255, 255, 0.95);
-    }
-
-    #desktop-sidebar,
-    #laptop-right-rail {
-      display: none;
-    }
-
-    #app-shell > * {
-      min-width: 0;
-      box-sizing: border-box;
-    }
+    body.light-mode #bottom-nav { background-color: rgba(255, 255, 255, 0.95); }
+    #desktop-sidebar, #laptop-right-rail { display: none; }
 
     @media (min-width: 640px) {
       .sm\:items-center { align-items: center; }
@@ -360,18 +270,11 @@
       .sm\:flex-row { flex-direction: row; }
       .sm\:items-start { align-items: flex-start; }
     }
-
-    /* Tablet: 2 kolommen */
     @media (min-width: 768px) {
       .md\:flex { display: flex; }
       .md\:hidden { display: none !important; }
       .md\:inline-block { display: inline-block; }
-      .md\:grid { display: grid; }
       .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .md\:max-w-\[960px\] { max-width: 960px; }
-      .md\:bottom-6 { bottom: 1.5rem; }
-      .md\:left-auto { left: auto; }
-      .md\:w-\[420px\] { width: 420px; }
       .md\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
       .md\:pb-10 { padding-bottom: 2.5rem; }
       .md\:p-5 { padding: 1.25rem; }
@@ -382,111 +285,27 @@
       .md\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
       .md\:columns-2 { columns: 2; }
       .md\:gap-8 { column-gap: 2rem; }
-
-      #app-shell {
-        max-width: 960px;
-        width: 100%;
-        display: grid;
-        grid-template-columns: 220px minmax(0, 1fr);
-        grid-template-rows: auto;
-        align-items: start;
-        flex-direction: unset;
-        height: auto !important;
-        overflow: visible !important;
-      }
-
-      #desktop-sidebar {
-        display: flex !important;
-        flex-direction: column;
-        justify-content: space-between;
-        position: sticky;
-        top: 0;
-        max-height: 100vh;
-        max-height: 100svh;
-        overflow-y: auto;
-        border-right: 1px solid #263244;
-        padding: 1.25rem;
-        min-width: 0;
-        width: auto;
-        align-self: start;
-      }
-      #desktop-sidebar nav button {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.625rem 0.875rem;
-        border-radius: 1rem;
-        font-size: 0.875rem;
-        text-align: left;
-      }
-
-      #app-shell > div:nth-child(2) {
-        width: auto !important;
-        max-width: none !important;
-        min-width: 0 !important;
-      }
-
-      #feed-container {
-        padding: 1.25rem 1.25rem 2.5rem !important;
-      }
-
-      #bottom-nav {
-        display: none !important;
-      }
-
-      #coach-alert-banner {
-        left: auto !important;
-        right: 1rem !important;
-        bottom: 1.5rem !important;
-        width: 420px;
-        max-width: calc(100vw - 2rem);
-      }
+      #app-shell { max-width: 960px; display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+      #desktop-sidebar { display: flex !important; flex-direction: column; justify-content: space-between; position: sticky; top: 0; max-height: 100svh; overflow-y: auto; border-right: 1px solid #263244; padding: 1.25rem; }
+      #feed-container { padding: 1.25rem 1.25rem 2.5rem !important; }
+      #bottom-nav { display: none !important; }
+      #coach-alert-banner { left: auto !important; right: 1rem !important; bottom: 1.5rem !important; width: 420px; max-width: calc(100vw - 2rem); }
     }
-
-    /* Laptop: 3 kolommen */
     @media (min-width: 1100px) {
       .xl\:flex { display: flex; }
       .xl\:hidden { display: none !important; }
       .xl\:inline-block { display: inline-block; }
       .xl\:grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-      .xl\:max-w-\[1380px\] { max-width: 1380px; }
       .xl\:columns-1 { columns: 1; }
-
-      #app-shell {
-        max-width: 1380px;
-        grid-template-columns: 240px minmax(0, 1fr) 320px;
-        height: auto !important;
-        overflow: visible !important;
-      }
-
-      #laptop-right-rail {
-        display: flex !important;
-        flex-direction: column;
-        gap: 1rem;
-        position: sticky;
-        top: 0;
-        max-height: 100vh;
-        max-height: 100svh;
-        overflow-y: auto;
-        border-left: 1px solid #263244;
-        padding: 1.25rem;
-        min-width: 0;
-        width: auto;
-        align-self: start;
-      }
-
-      #feed-container {
-        padding-left: 1.75rem !important;
-        padding-right: 1.75rem !important;
-      }
+      #app-shell { max-width: 1380px; grid-template-columns: 240px minmax(0, 1fr) 320px; }
+      #laptop-right-rail { display: flex !important; flex-direction: column; gap: 1rem; position: sticky; top: 0; max-height: 100svh; overflow-y: auto; border-left: 1px solid #263244; padding: 1.25rem; }
+      #feed-container { padding-left: 1.75rem !important; padding-right: 1.75rem !important; }
     }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased surface-main">
+<body class="min-h-screen">
 
-  
-  <div id="coach-alert-banner" class="hidden fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-[420px] z-40 rounded-3xl bg-[#FFFFFF] text-[#000000] border-2 border-[#263244] p-4 shadow-2xl fade-in space-y-2">
+  <div id="coach-alert-banner" class="hidden fixed bottom-20 right-4 left-4 z-40 rounded-3xl bg-[#FFFFFF] text-[#000000] border-2 border-[#263244] p-4 fade-in space-y-2">
     <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#263244]">
       <span id="coach-alert-tag">ACTIEF BLOK</span>
       <button onclick="dismissCoachAlert()" class="text-base leading-none px-1">&times;</button>
@@ -494,29 +313,21 @@
     <p id="coach-alert-title" class="text-sm font-bold leading-snug"></p>
     <p id="coach-alert-sub" class="text-xs leading-relaxed opacity-85"></p>
     <div class="flex gap-2 pt-1">
-      <button id="coach-alert-action" onclick="actOnCoachAlert()" class="flex-1 py-2 px-3 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-bold">
-        Start nu
-      </button>
-      <button onclick="dismissCoachAlert()" class="py-2 px-3 rounded-xl border border-[#263244] text-xs font-semibold">
-        Later
-      </button>
+      <button id="coach-alert-action" onclick="actOnCoachAlert()" class="flex-1 py-2 px-3 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-bold">Start nu</button>
+      <button onclick="dismissCoachAlert()" class="py-2 px-3 rounded-xl border border-[#263244] text-xs font-semibold">Later</button>
     </div>
   </div>
 
-  <div id="app-shell" class="bg-[#000000] text-[#FFFFFF] relative">
-
-    <aside id="desktop-sidebar" class="hidden md:flex flex-col justify-between sticky top-0 border-r border-[#263244] p-5 bg-inherit">
+  <div id="app-shell">
+    <aside id="desktop-sidebar">
       <div class="space-y-6">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-2xl bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">
-            AI
-          </div>
+          <div class="w-9 h-9 rounded-2xl bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">AI</div>
           <div>
             <p class="font-bold text-sm tracking-tight">Mijn Assistent</p>
             <p id="sidebar-clock" class="text-[11px] font-mono opacity-70">--:--</p>
           </div>
         </div>
-
         <nav class="space-y-1.5">
           <button id="side-nav-agenda" onclick="switchTab('agenda')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition text-left">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -538,68 +349,51 @@
       </div>
 
       <div class="space-y-2 pt-4 border-t border-[#263244]">
-        <button onclick="triggerNowNudge(true)" class="w-full py-2.5 px-3 rounded-2xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
-          Seintje naar telefoon
-        </button>
-        <button onclick="planTomorrow()" class="w-full py-2.5 px-3 rounded-2xl border border-[#263244] text-xs font-semibold hover:opacity-90 transition">
-          Plan morgen alvast
-        </button>
-        <button onclick="openSettingsModal()" title="Instellen &amp; Tijd" aria-label="Instellen en tijd" class="w-full h-11 rounded-2xl bg-[#263244] text-[#FFFFFF] hover:opacity-90 transition flex items-center justify-center">
+        <button onclick="triggerNowNudge()" class="w-full py-2.5 px-3 rounded-2xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">Seintje naar telefoon</button>
+        <button onclick="planTomorrow()" class="w-full py-2.5 px-3 rounded-2xl border border-[#263244] text-xs font-semibold hover:opacity-90 transition">Plan morgen alvast</button>
+        <button onclick="openSettingsModal()" aria-label="Instellen" class="w-full h-11 rounded-2xl bg-[#263244] text-[#FFFFFF] hover:opacity-90 transition flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
         </button>
-        <button onclick="toggleContrastMode()" title="Wissel zwart/wit" aria-label="Wissel zwart en wit" class="w-full h-11 rounded-2xl border border-[#263244] text-[#FFFFFF] hover:opacity-80 transition flex items-center justify-center">
+        <button onclick="toggleContrastMode()" aria-label="Wissel zwart en wit" class="w-full h-11 rounded-2xl border border-[#263244] hover:opacity-80 transition flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 018.5 3.5 8.5 8.5 0 1020.5 15.5z"/></svg>
         </button>
       </div>
     </aside>
 
-    <div class="flex flex-col min-w-0">
-
+    <div>
       <header id="top-header" class="sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-[#263244] px-4 md:px-6 h-14 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="md:hidden w-7 h-7 rounded-full bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">
-            AI
-          </div>
+          <div class="md:hidden w-7 h-7 rounded-full bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">AI</div>
           <span id="header-page-title" class="font-semibold text-sm md:text-base tracking-tight">Dagagenda</span>
-          <span id="header-device-pill" class="hidden md:inline-block xl:hidden text-[11px] px-2.5 py-0.5 rounded-full bg-[#263244] text-[#FFFFFF]">Tablet Weergave</span>
-          <span class="hidden xl:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-[#263244] text-[#FFFFFF]">Laptop Command Center</span>
+          <span id="sync-status-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-[#263244] text-[#FFFFFF]">Offline cache</span>
         </div>
-
         <div class="flex items-center gap-2">
           <span id="header-live-clock" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-[#263244] text-[#FFFFFF] tabular-nums">--:--</span>
-
-          <button onclick="openSettingsModal()" title="Pas pauze aan, simuleer tijd, meldingen of leerdoelen" class="px-3 py-1.5 rounded-full bg-[#263244] text-[#FFFFFF] text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+          <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-full bg-[#263244] text-[#FFFFFF] text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
             <span class="md:hidden">Instellen</span>
           </button>
-
-          <button onclick="toggleContrastMode()" title="Wissel zwart/wit thema" class="md:hidden w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center hover:opacity-90 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          <button onclick="toggleContrastMode()" class="md:hidden w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center hover:opacity-90 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           </button>
         </div>
       </header>
 
-      <main id="feed-container" class="flex-1 px-4 md:px-6 pt-5 pb-24 md:pb-10">
-
+      <main id="feed-container">
         <section id="view-agenda" class="tab-view fade-in space-y-4">
-
           <div id="coach-now-card" class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-4 md:p-5 space-y-3 border border-[#FFFFFF]/15">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="space-y-1 min-w-0">
                 <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#FFFFFF]/75 font-semibold">
                   <span>Jouw Assistent Zegt</span>
-                  <span id="coach-alert-status-pill" class="px-2 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF]">Zuinige Modus</span>
+                  <span class="px-2 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF]">D1 Sync</span>
                 </div>
-                <p id="coach-now-headline" class="text-sm md:text-base font-bold leading-snug">Nu ga je aan de slag met je eerstvolgende blok</p>
+                <p id="coach-now-headline" class="text-sm md:text-base font-bold leading-snug">Laden…</p>
                 <p id="coach-now-detail" class="text-xs text-[#FFFFFF]/80 leading-relaxed"></p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <button id="coach-now-start-btn" onclick="startCurrentCoachBlock()" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
-                  Start blok
-                </button>
-                <button onclick="triggerNowNudge(true)" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition" title="Stuur naar telefoon via ntfy">
-                  Naar telefoon
-                </button>
+                <button id="coach-now-start-btn" onclick="startCurrentCoachBlock()" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">Start blok</button>
+                <button onclick="triggerNowNudge()" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition">Naar telefoon</button>
               </div>
             </div>
             <div class="rounded-2xl bg-[#000000]/45 border border-[#FFFFFF]/10 p-3 space-y-1.5">
@@ -610,271 +404,153 @@
               <p id="coach-day-plan" class="text-xs leading-relaxed text-[#FFFFFF]/90">Wordt geladen…</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="planTomorrow()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold hover:bg-[#000000]/30 transition">
-                Plan morgen alvast &rarr;
-              </button>
-              <button onclick="forceRefreshAIDayPlan()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold hover:bg-[#000000]/30 transition">
-                AI-plan ophalen (1 call)
-              </button>
-              <button onclick="sendDayPlanToPhone()" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition">
-                Stuur dagplan naar telefoon
-              </button>
+              <button onclick="planTomorrow()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold">Plan morgen alvast &rarr;</button>
+              <button onclick="forceRefreshAIDayPlan()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold">AI-plan vernieuwen</button>
+              <button onclick="sendDayPlanToPhone()" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold">Stuur dagplan naar telefoon</button>
             </div>
           </div>
 
           <div class="px-1 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button onclick="changeDay(-1)" id="prev-day-btn" title="Vorige dag" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold hover:opacity-90 transition disabled:opacity-30">
-                &larr;
-              </button>
+              <button onclick="changeDay(-1)" id="prev-day-btn" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold disabled:opacity-30">&larr;</button>
               <div class="px-1">
-                <h1 id="current-date-label" class="text-base md:text-lg font-bold tracking-tight leading-tight">Dinsdag 15 december</h1>
-                <p id="current-day-badge" class="text-[11px] opacity-70">Schooldag &bull; Voetbalavond</p>
+                <h1 id="current-date-label" class="text-base md:text-lg font-bold tracking-tight leading-tight">Laden…</h1>
+                <p id="current-day-badge" class="text-[11px] opacity-70"></p>
               </div>
-              <button onclick="changeDay(1)" id="next-day-btn" title="Volgende dag" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold hover:opacity-90 transition disabled:opacity-30">
-                &rarr;
-              </button>
+              <button onclick="changeDay(1)" id="next-day-btn" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold disabled:opacity-30">&rarr;</button>
             </div>
-
             <div class="flex items-center gap-2 bg-[#263244] text-[#FFFFFF] px-3 py-1.5 rounded-full text-xs shrink-0">
               <span id="timer-display" class="font-mono font-semibold tabular-nums">30:00</span>
               <button id="timer-btn" onclick="toggleTimer()" class="underline font-semibold">Start</button>
-              <button onclick="resetTimer()" title="Reset" class="opacity-75 hover:opacity-100">&#8634;</button>
+              <button onclick="resetTimer()" class="opacity-75 hover:opacity-100">&#8634;</button>
             </div>
           </div>
 
-          <div class="block space-y-4">
-            <div class="space-y-3">
-              <div id="agenda-frame" class="rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] overflow-hidden divide-y divide-[#263244]">
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 text-xs opacity-80">
-                <button id="toggle-past-btn" onclick="toggleShowPastLessons()" class="hidden underline font-medium hover:opacity-100">
-                  Toon voorbije lessen
-                </button>
-                <button onclick="drawNewGoalsForDay()" class="underline font-semibold hover:opacity-100 ml-auto">
-                  Nieuwe leerdoelen trekken &#8635;
-                </button>
-              </div>
+          <div class="space-y-3">
+            <div id="agenda-frame" class="rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] overflow-hidden divide-y divide-[#263244]"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 text-xs opacity-80">
+              <button id="toggle-past-btn" onclick="toggleShowPastLessons()" class="hidden underline font-medium">Toon voorbije blokken</button>
+              <button onclick="drawNewGoalsForDay()" class="underline font-semibold ml-auto">Nieuwe leerdoelen trekken &#8635;</button>
             </div>
           </div>
-
         </section>
 
         <section id="view-school" class="tab-view hidden fade-in space-y-5">
-
           <div class="border-b border-[#263244] pb-4 space-y-1.5">
             <div class="flex items-center justify-between text-xs opacity-70">
-              <span id="chapter-label">Hoofdstuk 1 &bull; Tuinbouw &amp; Agribusiness</span>
+              <span id="chapter-label">Tuinbouw &amp; Agribusiness</span>
               <span id="chapter-readtime">Leestijd: 4 min</span>
             </div>
-            <h2 id="story-title" class="text-2xl md:text-3xl font-bold tracking-tight pt-1">
-              De Tulp &mdash; Van bol in de kou tot veilingklok
-            </h2>
+            <h2 id="story-title" class="text-2xl md:text-3xl font-bold tracking-tight pt-1"></h2>
           </div>
-
-          <p id="school-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardhoofdstuk actief (0 API-calls). Klik onderaan voor een nieuw AI-verhaal zodra Gemini is gekoppeld.</p>
-          <article id="book-content" class="book-prose font-serif text-[16px] md:columns-2 xl:columns-1 md:gap-8 opacity-95">
-          </article>
+          <p id="school-ai-status" class="text-xs opacity-70"></p>
+          <article id="book-content" class="book-prose md:columns-2 xl:columns-1 md:gap-8"></article>
 
           <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 md:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Assistent Check &bull; Wat Heb Je Gelezen &amp; Geleerd?</p>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#000000]">Verplicht voor verdieping</span>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Assistent Check</p>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#000000]">Opgeslagen in D1</span>
             </div>
-            <ul id="school-questions-list" class="space-y-1.5 text-sm leading-relaxed list-disc list-inside text-[#FFFFFF]/95"></ul>
-
-            <textarea id="school-reflection-input" rows="5" placeholder="Terugkoppeling in eigen woorden:
-1) Wat heb je precies gelezen (keten, proces, getallen)?
-2) Waar is dit goed voor / waar niet?
-3) Wat kun jij hieruit toepassen in teelt of logistiek?" class="w-full rounded-2xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 p-3 text-sm"></textarea>
-
+            <ul id="school-questions-list" class="space-y-1.5 text-sm leading-relaxed list-disc text-[#FFFFFF]/95"></ul>
+            <textarea id="school-reflection-input" rows="5" placeholder="Terugkoppeling in eigen woorden..." class="w-full"></textarea>
             <div class="flex flex-wrap gap-2">
-              <button onclick="saveReflection('school')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-bold text-xs hover:opacity-90 transition">
-                Antwoord opslaan
-              </button>
-              <button id="school-check-ai-btn" onclick="checkReflectionWithAI('school')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/25 font-bold text-xs hover:opacity-90 transition">
-                Laat AI mijn antwoord checken
-              </button>
+              <button onclick="saveReflection('school')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-bold text-xs">Antwoord opslaan</button>
+              <button id="school-check-ai-btn" onclick="checkReflectionWithAI('school')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/25 font-bold text-xs">Laat AI checken</button>
             </div>
-
             <div id="school-ai-feedback" class="hidden rounded-2xl bg-[#000000] p-4 text-xs leading-relaxed space-y-1.5 border border-[#FFFFFF]/15"></div>
             <div id="school-saved-list" class="space-y-2 pt-1"></div>
           </div>
 
           <div class="pt-4 border-t border-[#263244]">
-            <button id="next-story-button" onclick="nextStory()" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm hover:opacity-90 transition">
-              Genereer nieuw AI-verhaal (1 call) &rarr;
-            </button>
+            <button id="next-story-button" onclick="generateAIContent('school')" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm">Genereer nieuw AI-verhaal &rarr;</button>
           </div>
         </section>
 
         <section id="view-sector" class="tab-view hidden fade-in space-y-4">
-          <p id="sector-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardsector actief (0 API-calls). AI-sector wordt geladen zodra Gemini is gekoppeld en je op de knop klikt.</p>
+          <p id="sector-ai-status" class="text-xs opacity-70"></p>
           <div class="grid grid-cols-1 gap-4 items-start">
-
             <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
               <div class="flex items-center justify-between gap-2">
-                <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 &bull; Investment Banking</span>
-                <button id="next-sector-button" onclick="nextSector()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF] hover:opacity-90 transition">
-                  Genereer nieuwe sector (1 call) &rarr;
-                </button>
+                <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Investment Banking</span>
+                <button id="next-sector-button" onclick="generateAIContent('sector')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF]">Nieuwe sector &rarr;</button>
               </div>
-
-              <h2 id="sector-headline" class="text-2xl font-bold tracking-tight">
-                Kijk eens naar AI &amp; Datacenter Infrastructuur
-              </h2>
-
+              <h2 id="sector-headline" class="text-2xl font-bold tracking-tight"></h2>
               <div class="pt-2 border-t border-[#FFFFFF]/15 space-y-1.5">
                 <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Korte introductie</p>
-                <p id="sector-intro" class="text-sm text-[#FFFFFF] leading-relaxed"></p>
+                <p id="sector-intro" class="text-sm leading-relaxed"></p>
               </div>
-
               <div class="pt-3 border-t border-[#FFFFFF]/15 space-y-1.5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Waarom jij je hierin moet verdiepen</p>
-                <p id="sector-why" class="text-sm text-[#FFFFFF] leading-relaxed"></p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Waarom verdiepen</p>
+                <p id="sector-why" class="text-sm leading-relaxed"></p>
               </div>
-
               <div class="pt-2">
-                <button onclick="startFocusFromTab()" class="w-full py-3 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
-                  Start 30 min verdiepingstimer
-                </button>
+                <button onclick="startFocusFromTab()" class="w-full py-3 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs">Start 30 min verdiepingstimer</button>
               </div>
             </div>
 
             <div class="rounded-[28px] border border-[#263244] p-5 md:p-6 space-y-3.5">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-sm font-bold">Gerichte vragen: Wat heb je geleerd over deze sector?</p>
-                <span class="text-[11px] opacity-65">Opgeslagen</span>
-              </div>
-              <ul id="sector-questions-list" class="space-y-1.5 text-xs md:text-sm opacity-90 list-disc list-inside"></ul>
-
-              <textarea id="sector-note-input" rows="5" placeholder="Kort verslag voor de assistent:
-1) Wat is de sterkste moat / grootste risico?
-2) Welk type bedrijf of schakel is interessant (en waarom)?
-3) Wat heb je geleerd dat je meeneemt in je analyse?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm"></textarea>
-
+              <p class="text-sm font-bold">Wat heb je geleerd over deze sector?</p>
+              <ul id="sector-questions-list" class="space-y-1.5 text-xs md:text-sm opacity-90 list-disc"></ul>
+              <textarea id="sector-note-input" rows="5" placeholder="Kort verslag..." class="w-full"></textarea>
               <div class="flex flex-wrap gap-2">
-                <button onclick="saveReflection('sector')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
-                  Observatie opslaan
-                </button>
-                <button id="sector-check-ai-btn" onclick="checkReflectionWithAI('sector')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#263244] text-[#FFFFFF] font-semibold text-xs hover:opacity-90 transition">
-                  Laat AI mijn analyse checken
-                </button>
+                <button onclick="saveReflection('sector')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs">Observatie opslaan</button>
+                <button id="sector-check-ai-btn" onclick="checkReflectionWithAI('sector')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#263244] text-[#FFFFFF] font-semibold text-xs">Laat AI checken</button>
               </div>
-
               <div id="sector-ai-feedback" class="hidden rounded-2xl bg-[#263244] text-[#FFFFFF] p-4 text-xs leading-relaxed space-y-1.5"></div>
               <div id="watchlist-items" class="space-y-2 pt-1"></div>
             </div>
-
           </div>
         </section>
 
         <section id="view-news" class="tab-view hidden fade-in space-y-4">
           <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
-            <div class="flex items-center justify-between text-xs text-[#FFFFFF]/75">
-              <span>Nasdaq Briefing &bull; Wo 16 dec 2026</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF] font-semibold">VIX ~23,8</span>
+            <div class="flex items-center justify-between text-xs text-[#FFFFFF]/75 gap-2">
+              <span id="news-date-label">Trade News • CNBC RSS</span>
+              <button id="refresh-news-btn" onclick="refreshTradeNews()" class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF] font-semibold">Ververs</button>
             </div>
-            <h2 class="text-xl font-bold tracking-tight">Nasdaq focus: na PPI-reactie &amp; AI-flow</h2>
-            <p class="text-xs text-[#FFFFFF]/85 leading-relaxed">
-              Woensdag 16 december. Na de PPI-cijfers van gisteren blijft de focus op rentegevoelige tech en AI-namen. Strak risicobeheer blijft leidend rond de Amerikaanse opening en eventuele vervolgcijfers.
-            </p>
+            <h2 id="news-headline" class="text-xl font-bold tracking-tight">Laden…</h2>
+            <p id="news-summary" class="text-xs text-[#FFFFFF]/85 leading-relaxed"></p>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-3">
-            <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
-              <div class="flex items-center justify-between text-[11px] opacity-70">
-                <span>1. MACRO &amp; RENTE</span>
-                <span>Live</span>
-              </div>
-              <h3 class="text-sm font-bold">Rente &amp; Fed-verwachtingen na PPI</h3>
-              <p class="text-xs opacity-85 leading-relaxed">
-                De reactie op de producentenprijzen van gisteren bepaalt vandaag nog steeds de toon voor de 10-jaarsrente. Hogere of hardnekkige inflatiecijfers drukken groeiaandelen; lagere cijfers geven ruimte aan Nasdaq-tech.
-              </p>
-            </article>
-
-            <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
-              <div class="flex items-center justify-between text-[11px] opacity-70">
-                <span>2. AI &amp; INDEX FLOW</span>
-                <span>NASDAQ-100</span>
-              </div>
-              <h3 class="text-sm font-bold">Anthropic / AI-namen richting 21 december</h3>
-              <p class="text-xs opacity-85 leading-relaxed">
-                Lock-up volume en verwachte opname in de Nasdaq-100 op 21 december blijven een bron van extra volume en short-term schommelingen in AI-gerelateerde namen. Let op liquiditeit rond de open.
-              </p>
-            </article>
-
-            <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
-              <div class="flex items-center justify-between text-[11px] opacity-70">
-                <span>3. CLOUD &amp; SEMIS</span>
-                <span>ORCL / NVDA / AVGO</span>
-              </div>
-              <h3 class="text-sm font-bold">Cloudvraag blijft sterk, semis onder de loep</h3>
-              <p class="text-xs opacity-85 leading-relaxed">
-                Sterke cloudcijfers (o.a. Oracle) ondersteunen het AI-investeringsthema. Tegelijk blijft Nvidia en de bredere semis-sector gevoelig voor handels- en exportnieuws. Focus op levels en positiegrootte.
-              </p>
-            </article>
-
-            <div class="rounded-[24px] bg-[#263244] text-[#FFFFFF] p-5 space-y-3">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Pre-Trade Discipline Rem</p>
-              <label class="flex items-start gap-3 text-xs cursor-pointer">
-                <input id="rem-1" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 w-4 h-4 rounded" />
-                <span>Ik handel niet in de eerste 15 minuten na opening en niet direct op macro-nieuws.</span>
-              </label>
-              <label class="flex items-start gap-3 text-xs cursor-pointer">
-                <input id="rem-2" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 w-4 h-4 rounded" />
-                <span>Mijn maximale verlies (stop-loss) staat vast voordat ik een positie open.</span>
-              </label>
-              <label class="flex items-start gap-3 text-xs cursor-pointer">
-                <input id="rem-3" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 w-4 h-4 rounded" />
-                <span>Na 2 verliezende trades op één dag sluit ik mijn broker direct af.</span>
-              </label>
-            </div>
+          <div id="news-items-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-3"></div>
+          <div class="rounded-[24px] bg-[#263244] text-[#FFFFFF] p-5 space-y-3">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Pre-Trade Discipline Rem</p>
+            <label class="flex items-start gap-3 text-xs cursor-pointer"><input id="rem-1" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 w-4 h-4" /><span>Ik handel niet in de eerste 15 minuten na opening en niet direct op macro-nieuws.</span></label>
+            <label class="flex items-start gap-3 text-xs cursor-pointer"><input id="rem-2" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 w-4 h-4" /><span>Mijn maximale verlies (stop-loss) staat vast voordat ik een positie open.</span></label>
+            <label class="flex items-start gap-3 text-xs cursor-pointer"><input id="rem-3" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 w-4 h-4" /><span>Na 2 verliezende trades op één dag sluit ik mijn broker direct af.</span></label>
           </div>
         </section>
-
       </main>
     </div>
 
-    <aside id="laptop-right-rail" class="hidden xl:flex flex-col gap-4 sticky top-0 overflow-y-auto no-scrollbar border-l border-[#263244] p-5 bg-inherit">
+    <aside id="laptop-right-rail">
       <div class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
         <div class="flex items-center justify-between text-[11px] opacity-75">
           <span class="uppercase tracking-wider font-semibold">Vandaag Leren</span>
           <span id="rail-goal-subject">Vak</span>
         </div>
-        <h3 id="rail-goal-title" class="text-sm font-bold leading-snug">Leerdoel titel</h3>
+        <h3 id="rail-goal-title" class="text-sm font-bold leading-snug"></h3>
         <p id="rail-goal-summary" class="text-xs opacity-85 leading-relaxed line-clamp-4"></p>
-        <button id="rail-goal-btn" class="w-full py-2 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
-          Open leerkaart &amp; toetsvraag
-        </button>
+        <button id="rail-goal-btn" class="w-full py-2 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">Open leerkaart</button>
       </div>
-
       <div class="rounded-[26px] border border-[#263244] p-5 space-y-2">
         <div class="flex items-center justify-between text-[11px] opacity-70">
           <span class="uppercase tracking-wider font-semibold">IB Sector</span>
           <button onclick="switchTab('sector')" class="underline">Open &rarr;</button>
         </div>
-        <h3 id="rail-sector-title" class="text-sm font-bold leading-snug">Kijk eens naar AI</h3>
+        <h3 id="rail-sector-title" class="text-sm font-bold leading-snug"></h3>
         <p id="rail-sector-intro" class="text-xs opacity-80 leading-relaxed line-clamp-3"></p>
       </div>
-
       <div class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2">
         <div class="flex items-center justify-between text-[11px] opacity-75">
-          <span class="uppercase tracking-wider font-semibold">Nasdaq Pulse</span>
-          <span class="px-2 py-0.5 rounded-full bg-[#000000] font-semibold">VIX ~23,8</span>
+          <span class="uppercase tracking-wider font-semibold">Live Markt</span>
         </div>
-        <p class="text-sm font-bold">Focus: rente + AI-flow</p>
-        <p class="text-xs opacity-85 leading-relaxed">
-          Na PPI: let op rentegevoelige tech, Anthropic/AI volume en semis. Discipline eerst.
-        </p>
-        <button onclick="switchTab('news')" class="text-xs underline font-semibold pt-1">
-          Bekijk volledige briefing &rarr;
-        </button>
+        <p id="rail-news-title" class="text-sm font-bold">Trade News</p>
+        <p id="rail-news-summary" class="text-xs opacity-85 leading-relaxed line-clamp-3"></p>
+        <button onclick="switchTab('news')" class="text-xs underline font-semibold pt-1">Bekijk briefing &rarr;</button>
       </div>
     </aside>
 
-    <nav id="bottom-nav" class="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#000000]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around">
+    <nav id="bottom-nav">
       <button id="nav-agenda" onclick="switchTab('agenda')" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-[#FFFFFF] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span class="text-[11px]">Dagagenda</span>
@@ -892,1706 +568,931 @@
         <span class="text-[11px]">Trade News</span>
       </button>
     </nav>
-
   </div>
 
-  <div id="goal-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in max-h-[88vh] overflow-y-auto">
+  <div id="goal-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
           <span id="gm-subject" class="text-[11px] uppercase tracking-wider text-[#FFFFFF]/75 font-semibold">Vak</span>
-          <h3 id="gm-title" class="text-lg font-bold leading-snug mt-0.5">Leerdoel titel</h3>
+          <h3 id="gm-title" class="text-lg font-bold leading-snug mt-0.5"></h3>
         </div>
-        <button onclick="closeGoalModal()" class="text-2xl leading-none px-2 opacity-75 hover:opacity-100">&times;</button>
+        <button onclick="closeGoalModal()" class="text-2xl leading-none px-2">&times;</button>
       </div>
-
-      <div class="rounded-2xl bg-[#000000] text-[#FFFFFF] p-3.5">
-        <p class="text-[11px] uppercase tracking-wider opacity-70 font-semibold">Jouw eerste stap (30 min blok)</p>
-        <p id="gm-trigger" class="text-sm font-semibold mt-1">Begin met mindmap</p>
+      <div class="rounded-2xl bg-[#000000] p-3.5">
+        <p class="text-[11px] uppercase tracking-wider opacity-70 font-semibold">Eerste stap</p>
+        <p id="gm-trigger" class="text-sm font-semibold mt-1"></p>
       </div>
-
       <div class="space-y-1.5">
-        <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/75">Kern uit jouw samenvatting</p>
-        <p id="gm-summary" class="text-sm leading-relaxed text-[#FFFFFF]/95"></p>
+        <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/75">Kern</p>
+        <p id="gm-summary" class="text-sm leading-relaxed"></p>
       </div>
-
       <div class="rounded-2xl bg-[#000000]/55 border border-[#FFFFFF]/15 p-4 space-y-2.5">
-        <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Toetsvraag om te checken</p>
+        <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Toetsvraag</p>
         <p id="gm-question" class="text-sm font-medium leading-relaxed"></p>
-        <div id="gm-answer-box" class="hidden pt-2 border-t border-[#FFFFFF]/15 text-xs text-[#FFFFFF]/90 leading-relaxed"></div>
-        <button id="gm-reveal-btn" onclick="revealGoalAnswer()" class="px-3.5 py-1.5 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">
-          Bekijk antwoord
-        </button>
+        <div id="gm-answer-box" class="hidden pt-2 border-t border-[#FFFFFF]/15 text-xs leading-relaxed"></div>
+        <button id="gm-reveal-btn" onclick="revealGoalAnswer()" class="px-3.5 py-1.5 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">Bekijk antwoord</button>
       </div>
-
       <div class="flex gap-2.5 pt-1">
-        <button onclick="swapSingleGoal()" class="flex-1 py-2.5 px-3 rounded-xl border border-[#FFFFFF]/30 text-xs font-semibold hover:bg-[#000000]/30 transition">
-          Ander leerdoel &#8635;
-        </button>
-        <button onclick="completeGoalFromModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
-          Afronden &#10003;
-        </button>
+        <button onclick="swapSingleGoal()" class="flex-1 py-2.5 px-3 rounded-xl border border-[#FFFFFF]/30 text-xs font-semibold">Ander leerdoel &#8635;</button>
+        <button onclick="completeGoalFromModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">Afronden &#10003;</button>
       </div>
     </div>
   </div>
 
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in max-h-[90vh] overflow-y-auto">
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Dagplanning, Meldingen &amp; Samenvattingen</h3>
-        <button onclick="closeSettingsModal()" class="text-xl px-2 opacity-75 hover:opacity-100">&times;</button>
+        <h3 class="text-base font-bold">Instellingen &amp; Koppeling</h3>
+        <button onclick="closeSettingsModal()" class="text-xl px-2">&times;</button>
       </div>
 
       <div>
-        <label class="block text-xs opacity-80 mb-1.5">Rustpauze na school of werk</label>
-        <select id="input-break-mins" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2.5 text-sm">
+        <label class="block text-xs opacity-80 mb-1">Worker URL</label>
+        <input id="input-worker-url" type="text" class="w-full" />
+      </div>
+      <div>
+        <label class="block text-xs opacity-80 mb-1">App Bearer-token (APP_AUTH_TOKEN)</label>
+        <input id="input-auth-token" type="password" placeholder="Plak je geheime Worker-token" class="w-full" />
+      </div>
+      <div>
+        <label class="block text-xs opacity-80 mb-1">Rustpauze na school of werk</label>
+        <select id="input-break-mins" class="w-full">
           <option value="30">30 minuten pauze</option>
-          <option value="45">45 minuten pauze (standaard)</option>
+          <option value="45">45 minuten pauze</option>
           <option value="60">60 minuten pauze</option>
         </select>
       </div>
-
       <div>
-        <label class="block text-xs opacity-80 mb-1.5">Focusvak voor leerdoelen</label>
-        <select id="input-subject-filter" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2.5 text-sm">
-          <option value="ALL">Alle 3 samenvattingen afwisselen</option>
-          <option value="Agrologistiek">Alleen Agrologistiek &amp; Interne Logistiek</option>
-          <option value="Bodem, water & bemesting">Alleen Bodem, water &amp; bemesting</option>
-          <option value="Plant">Alleen Plant (Celbiologie, Mendel &amp; Veredeling)</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-xs opacity-80 mb-1.5">Vooraankondiging voor een blok</label>
-        <select id="input-lead-mins" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2.5 text-sm">
+        <label class="block text-xs opacity-80 mb-1">Vooraankondiging voor een blok</label>
+        <select id="input-lead-mins" class="w-full">
           <option value="5">5 minuten van tevoren</option>
-          <option value="10">10 minuten van tevoren (standaard)</option>
+          <option value="10">10 minuten van tevoren</option>
           <option value="15">15 minuten van tevoren</option>
         </select>
       </div>
-
+      <div>
+        <label class="block text-xs opacity-80 mb-1">Ochtendbriefing tijd (werk-/schooldag)</label>
+        <input id="input-morning-time" type="time" class="w-full" />
+      </div>
+      <div>
+        <label class="block text-xs opacity-80 mb-1">Focusvak voor leerdoelen</label>
+        <select id="input-subject-filter" class="w-full">
+          <option value="ALL">Alle 3 samenvattingen afwisselen</option>
+          <option value="Agrologistiek">Alleen Agrologistiek</option>
+          <option value="Bodem, water & bemesting">Alleen Bodem, water &amp; bemesting</option>
+          <option value="Plant">Alleen Plant</option>
+        </select>
+      </div>
       <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-1.5">
         <div class="flex items-center justify-between">
-          <label class="text-xs opacity-80">Tijd check (verbergt voorbije lessen)</label>
-          <button type="button" onclick="resetSimulatedTime()" class="text-[11px] underline opacity-80 hover:opacity-100">Gebruik live klok</button>
+          <label class="text-xs opacity-80">Tijd check (simulatie)</label>
+          <button type="button" onclick="resetSimulatedTime()" class="text-[11px] underline opacity-80">Gebruik live klok</button>
         </div>
-        <input id="input-sim-time" type="time" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
+        <input id="input-sim-time" type="time" class="w-full" />
       </div>
-
-      <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-2">
-        <label class="block text-xs font-semibold">Geluid in de app</label>
-        <label class="flex items-center gap-2.5 text-xs cursor-pointer">
-          <input id="input-sound-enabled" type="checkbox" class="w-4 h-4" />
-          <span>Hoorbaar seintje bij nieuw blok (in Safari/laptop)</span>
-        </label>
-      </div>
-
-      <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-1.5">
-        <label class="block text-xs font-semibold">Telefoonmeldingen (ntfy)</label>
-        <input id="input-ntfy-topic" type="text" placeholder="Bijv. Egb3rt" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
-        <p class="text-[11px] opacity-70 leading-relaxed">
-          Meldingen komen van de server en werken ook als de app dicht is; ze volgen deze instellingen automatisch. Zuinig ingericht: AI-verhalen en sectoren worden alleen aangemaakt als jij erop klikt, en dagplannen blijven lokaal gecachet per datum.
-        </p>
-      </div>
+      <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+        <input id="input-sound-enabled" type="checkbox" class="w-4 h-4" />
+        <span>Hoorbaar seintje in browser</span>
+      </label>
 
       <div class="flex gap-2.5 pt-1">
-        <button onclick="closeSettingsModal()" class="flex-1 py-2.5 rounded-xl border border-[#FFFFFF]/30 text-xs font-semibold">
-          Sluiten
-        </button>
-        <button onclick="saveSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">
-          Toepassen
-        </button>
+        <button onclick="closeSettingsModal()" class="flex-1 py-2.5 rounded-xl border border-[#FFFFFF]/30 text-xs font-semibold">Sluiten</button>
+        <button onclick="saveSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">Opslaan &amp; Sync</button>
       </div>
     </div>
   </div>
 
   <script>
-    const SCHEDULE_DAYS = [
-      {
-        iso: '2026-12-15',
-        label: 'Dinsdag 15 december',
-        weekday: 2,
-        holiday: false,
-        lessons: [
-          { title: 'Project Interne Logistiek: Excursie', sub: 'Peter van Schie • Extern', start: '08:30', end: '12:00' }
-        ]
-      },
-      {
-        iso: '2026-12-16',
-        label: 'Woensdag 16 december',
-        weekday: 3,
-        holiday: false,
-        lessons: [
-          { title: 'Interne logistiek en Kwaliteitsbeheer: HC', sub: 'Marinus van Haaften', start: '10:00', end: '11:30' },
-          { title: 'Project Interne Logistiek: WC', sub: 'Peter van Schie', start: '12:00', end: '13:00' },
-          { title: 'Interne logistiek en Kwaliteitsbeheer: WC', sub: 'Peter van Schie', start: '13:00', end: '14:30' }
-        ]
-      },
-      { iso: '2026-12-17', label: 'Donderdag 17 december', weekday: 4, holiday: false, lessons: [] },
-      {
-        iso: '2026-12-18',
-        label: 'Vrijdag 18 december',
-        weekday: 5,
-        holiday: false,
-        lessons: [
-          { title: 'Nederlands extra lessen', sub: 'Extra lesblok', start: '08:30', end: '10:00' },
-          { title: 'Toetsinzage Marketing', sub: 'Inzage', start: '10:00', end: '11:00' },
-          { title: 'Engels 1: WC', sub: 'Werkcollege', start: '11:00', end: '12:30' },
-          { title: 'Bodem, water en bemesting: Practicum', sub: 'Practicum', start: '13:00', end: '14:30' },
-          { title: 'Bodem, water en bemesting: HC', sub: 'Hoorcollege', start: '15:00', end: '16:30' }
-        ]
-      },
-      { iso: '2026-12-19', label: 'Zaterdag 19 december', weekday: 6, holiday: false, lessons: [] },
-      { iso: '2026-12-20', label: 'Zondag 20 december', weekday: 0, holiday: false, lessons: [] },
-      { iso: '2026-12-21', label: 'Maandag 21 december', weekday: 1, holiday: true, lessons: [] },
-      { iso: '2026-12-22', label: 'Dinsdag 22 december', weekday: 2, holiday: true, lessons: [] },
-      { iso: '2026-12-23', label: 'Woensdag 23 december', weekday: 3, holiday: true, lessons: [] },
-      { iso: '2026-12-24', label: 'Donderdag 24 december', weekday: 4, holiday: true, lessons: [] },
-      { iso: '2026-12-25', label: 'Vrijdag 25 december', weekday: 5, holiday: true, lessons: [] },
-      { iso: '2026-12-26', label: 'Zaterdag 26 december', weekday: 6, holiday: true, lessons: [] },
-      { iso: '2026-12-27', label: 'Zondag 27 december', weekday: 0, holiday: true, lessons: [] },
-      { iso: '2026-12-28', label: 'Maandag 28 december', weekday: 1, holiday: true, lessons: [] },
-      { iso: '2026-12-29', label: 'Dinsdag 29 december', weekday: 2, holiday: true, lessons: [] },
-      { iso: '2026-12-30', label: 'Woensdag 30 december', weekday: 3, holiday: true, lessons: [] },
-      { iso: '2026-12-31', label: 'Donderdag 31 december', weekday: 4, holiday: true, lessons: [] },
-      { iso: '2027-01-01', label: 'Vrijdag 1 januari', weekday: 5, holiday: true, lessons: [] },
-      { iso: '2027-01-02', label: 'Zaterdag 2 januari', weekday: 6, holiday: true, lessons: [] },
-      { iso: '2027-01-03', label: 'Zondag 3 januari', weekday: 0, holiday: true, lessons: [] },
-      { iso: '2027-01-04', label: 'Maandag 4 januari', weekday: 1, holiday: false, lessons: [] },
-      {
-        iso: '2027-01-05',
-        label: 'Dinsdag 5 januari',
-        weekday: 2,
-        holiday: false,
-        lessons: [
-          { title: 'TP individuele gesprekken', sub: 'Begeleiding', start: '12:00', end: '13:00' },
-          { title: 'Bodem, water en bemesting: HC', sub: 'Hoorcollege', start: '14:00', end: '15:30' },
-          { title: 'Interne logistiek en Kwaliteitsbeheer: HC', sub: 'Hoorcollege', start: '15:30', end: '17:00' },
-          { title: 'TP individuele gesprekken', sub: 'Begeleiding', start: '17:00', end: '18:00' }
-        ]
-      },
-      {
-        iso: '2027-01-06',
-        label: 'Woensdag 6 januari',
-        weekday: 3,
-        holiday: false,
-        lessons: [
-          { title: 'Bodem, water en bemesting: HC', sub: 'Hoorcollege', start: '09:30', end: '11:00' },
-          { title: 'Interne logistiek en Kwaliteitsbeheer: WC', sub: 'Werkcollege', start: '11:00', end: '12:30' },
-          { title: 'Project Interne Logistiek: WC', sub: 'Werkcollege', start: '13:00', end: '14:00' }
-        ]
-      },
-      {
-        iso: '2027-01-07',
-        label: 'Donderdag 7 januari',
-        weekday: 4,
-        holiday: false,
-        lessons: [
-          { title: 'TP individuele gesprekken', sub: 'Begeleiding', start: '11:00', end: '13:00' },
-          { title: 'Bodem, water en bemesting: Practicum', sub: 'Practicum', start: '13:30', end: '15:00' },
-          { title: 'Engels 1: WC', sub: 'Werkcollege', start: '15:30', end: '17:30' }
-        ]
-      },
-      { iso: '2027-01-08', label: 'Vrijdag 8 januari', weekday: 5, holiday: false, lessons: [] },
-      { iso: '2027-01-09', label: 'Zaterdag 9 januari', weekday: 6, holiday: false, lessons: [] },
-      { iso: '2027-01-10', label: 'Zondag 10 januari', weekday: 0, holiday: false, lessons: [] },
-      {
-        iso: '2027-01-11',
-        label: 'Maandag 11 januari',
-        weekday: 1,
-        holiday: false,
-        lessons: [
-          { title: 'Toets: Interne logistiek & Kwaliteitsbeheer', sub: 'Schriftelijke toets', start: '12:00', end: '14:00' }
-        ]
-      },
-      { iso: '2027-01-12', label: 'Dinsdag 12 januari', weekday: 2, holiday: false, lessons: [] },
-      { iso: '2027-01-13', label: 'Woensdag 13 januari', weekday: 3, holiday: false, lessons: [] },
-      {
-        iso: '2027-01-14',
-        label: 'Donderdag 14 januari',
-        weekday: 4,
-        holiday: false,
-        lessons: [
-          { title: 'Engels 1: Hogeschooltaaltoets (BYOD)', sub: 'Toets op eigen laptop', start: '12:00', end: '14:00' }
-        ]
-      },
-      {
-        iso: '2027-01-15',
-        label: 'Vrijdag 15 januari',
-        weekday: 5,
-        holiday: false,
-        lessons: [
-          { title: 'Toets: Bodem, water en bemesting (BYOD)', sub: 'Toets • 100 punten', start: '12:00', end: '14:00' }
-        ]
-      },
-      { iso: '2027-01-16', label: 'Zaterdag 16 januari', weekday: 6, holiday: false, lessons: [] },
-      { iso: '2027-01-17', label: 'Zondag 17 januari', weekday: 0, holiday: false, lessons: [] },
-      {
-        iso: '2027-01-18',
-        label: 'Maandag 18 januari',
-        weekday: 1,
-        holiday: false,
-        lessons: [
-          { title: 'Engels 1: Presentaties / Gesprekken', sub: 'Mondeling', start: '13:00', end: '16:30' }
-        ]
-      },
-      {
-        iso: '2027-01-19',
-        label: 'Dinsdag 19 januari',
-        weekday: 2,
-        holiday: false,
-        lessons: [
-          { title: 'Engels 1: Presentaties / Gesprekken', sub: 'Mondeling', start: '09:00', end: '12:30' },
-          { title: 'Project Teelt: Introductie', sub: 'Nieuw project', start: '13:00', end: '14:30' },
-          { title: 'Bodem, water en bemesting: Practicum Inhaal', sub: 'Inhaalmoment', start: '14:30', end: '15:30' }
-        ]
-      },
-      {
-        iso: '2027-01-20',
-        label: 'Woensdag 20 januari',
-        weekday: 3,
-        holiday: false,
-        lessons: [
-          { title: 'Project Interne Logistiek: Presentaties', sub: 'Eindpresentatie', start: '10:00', end: '13:30' },
-          { title: 'Symposium trends & Innoveren', sub: 'Symposium', start: '14:00', end: '17:00' }
-        ]
-      },
-      { iso: '2027-01-21', label: 'Donderdag 21 januari', weekday: 4, holiday: false, lessons: [] },
-      {
-        iso: '2027-01-22',
-        label: 'Vrijdag 22 januari',
-        weekday: 5,
-        holiday: false,
-        lessons: [
-          { title: 'Engels 1: Presentaties / Gesprekken', sub: 'Sessie 1', start: '08:30', end: '11:00' },
-          { title: 'Engels 1: Presentaties / Gesprekken', sub: 'Sessie 2', start: '11:30', end: '14:00' },
-          { title: 'Engels 1: Presentaties / Gesprekken', sub: 'Sessie 3', start: '15:00', end: '17:30' }
-        ]
-      }
-    ];
+    const CACHE_KEY = 'zen_assistant_cache_v6';
+    const AUTH_KEY = 'zen_assistant_auth_v6';
+    const DEFAULT_WORKER_URL = 'https://assistent.raven12schrama.workers.dev';
+    const TAB_ORDER = ['agenda', 'school', 'sector', 'news'];
+    const TAB_TITLES = { agenda: 'Dagagenda', school: 'Schoolverhaal', sector: 'Sector Leren', news: 'Trade News' };
 
-    const STUDY_GOALS_BANK = [
-      {
-        id: 'log-1',
-        subject: 'Agrologistiek',
-        title: 'Klantorder-ontkoppelpunt (KOOP) & Push vs. Pull',
-        trigger: 'Begin met mindmap van de keten voor en na het KOOP',
-        summary: 'Het KOOP (hoofdvoorraadpunt) geeft aan hoe ver een klantorder stroomopwaarts doordringt in de keten. Vóór het KOOP stuur je op verwachting (forecast, push) met focus op efficiëntie; ná het KOOP stuurt de klantorder het proces (pull) met focus op snelheid en flexibiliteit.',
-        question: 'Wat is het verschil in aansturing vóór en ná het KOOP, en waarom kan het KOOP bij verse groenten niet helemaal vooraan bij het zaaien liggen?',
-        answer: 'Vóór het KOOP werk je op forecast (efficiëntie); ná het KOOP op klantorder (responsiviteit). Bij verse groenten is de teelttijd langer dan de gewenste levertijd.'
-      },
-      {
-        id: 'bwb-1',
-        subject: 'Bodem, water & bemesting',
-        title: 'Basisbegrippen: pH, EC, CEC en Veldcapaciteit (pF-curve)',
-        trigger: 'Begin met samenvatting van de getallen en pF-waarden',
-        summary: 'pH bepaalt de opneembaarheid van nutriënten en het bodemleven. EC (mS/cm) meet de totale concentratie opgeloste zouten. CEC (meq/100g) is het vermogen van negatief geladen klei- en humusdeeltjes om kationen te binden. Veldcapaciteit ligt rond pF ≈ 2,0.',
-        question: 'Wat gebeurt er met de wateropname door de plant als de EC in het substraat te hoog oploopt?',
-        answer: 'Een hoge EC verlaagt de waterpotentiaal van het substraat, waardoor osmose de wateropname tegenwerkt.'
-      },
-      {
-        id: 'plt-1',
-        subject: 'Plant',
-        title: 'Plantencel, Organellen & Eiwitsynthese (Transcriptie/Translatie)',
-        trigger: 'Begin met mindmap van de cel en DNA-aflezing',
-        summary: 'Een plantencel heeft een cellulose celwand, chloroplasten en een vacuole. Transcriptie (DNA naar m-RNA) vindt plaats in de celkern; translatie (m-RNA naar eiwit via t-RNA) bij de ribosomen.',
-        question: 'Waar vinden transcriptie en translatie plaats?',
-        answer: 'Transcriptie in de celkern, translatie bij de ribosomen.'
-      }
-    ];
+    let authConfig = {
+      workerUrl: DEFAULT_WORKER_URL,
+      token: ''
+    };
 
-    const SCHOOL_STORIES = [
-      {
-        shortName: 'De Tulp',
-        title: 'De Tulp — Van bol in de kou tot veilingklok',
-        readTime: 'Leestijd: 4 min',
-        takeaways: [
-          'Zand / lichte zavel (pH 6,5–7,2): voorkomt Fusarium-rot en houdt calcium/fosfaat opneembaar.',
-          'Winterkou (vernalisatie): zet zetmeel in de bol om in suikers voor steelstrekking.',
-          'Broeierij op water: hoge RV remt verdamping en Ca-transport, wat "kiepers" veroorzaakt.'
-        ],
-        questions: [
-          'Wat heb je gelezen over bodem, pH, vernalisatie en het broeiproces?',
-          'Waar is dit goed voor (en waar niet) in de praktijk?',
-          'Wat kun jij hieruit toepassen in teeltsturing of ketenlogistiek?'
-        ],
-        paragraphs: [
-          'Het verhaal van een snijtulp begint al lang voordat er in de kas ook maar één groen puntje boven het water uitsteekt. In oktober en november, wanneer de Nederlandse akkers afkoelen, worden de tulpenbollen geplant. Telers kiezen hierbij bewust voor goed doorlatende zand- of lichte zavelgrond met een zuurgraad (pH) tussen 6,5 en 7,2.',
-          'Bij deze zuurgraad zijn voedingsstoffen zoals calcium en fosfaat goed opneembaar en blijft het risico op bodemschimmels zoals Fusarium beheersbaar. Terwijl de bol rust, zorgt de koudeperiode (vernalisatie) ervoor dat zetmeel wordt omgezet in suikers voor de latere strekking.',
-          'In de broeierij op water of substraat stuur je met EC en klimaat op een stevige steel. Te weinig verdamping bij hoge luchtvochtigheid vertraagt het calciumtransport naar de kop, wat tot zwakkere stelen ("kiepers") kan leiden. Na de oogst houdt koeling (2–5 °C) de ademhaling laag tot de veiling en de klant.'
-        ]
-      }
-    ];
-
-    const SECTORS = [
-      {
-        headline: 'Kijk eens naar AI & Datacenter Infrastructuur',
-        intro: 'Artificial Intelligence draait achter de schermen op enorme datacenters, gespecialiseerde AI-chips, vloeistofkoeling en hoogspanningsnetwerken.',
-        why: 'Hier vloeit veel institutioneel kapitaal naartoe. Als toekomstig investment banker zie je hier het verschil tussen echte schaarste/moats en tijdelijke hype.',
-        questions: [
-          'Wat is hier de sterkste moat of het grootste risico in de waardeketen?',
-          'Welk type bedrijf of schakel zou jij als eerste onderzoeken (en waarom)?',
-          'Wat neem jij hieruit mee in je investment-analyse?'
-        ]
-      }
-    ];
-
-    const GEMINI_WORKER_URL = 'https://assistent.raven12schrama.workers.dev';
-    const DAYPLAN_STORAGE_KEY = 'zen_dayplan_cache_v1';
-
-    let state = {
+    let dataStore = {
       activeTab: 'agenda',
-      lightMode: false,
       dayIndex: 0,
-      breakMins: 45,
-      leadMins: 10,
-      subjectFilter: 'ALL',
-      activeGoalIds: ['log-1', 'bwb-1'],
-      doneTasksByDay: {},
-      storyIndex: 0,
-      sectorIndex: 0,
-      watchlist: [],
-      schoolReflections: [],
-      tradeChecks: [false, false, false],
-      simulatedTime: '',
       showPastLessons: false,
-      soundEnabled: true,
-      ntfyTopic: 'Egb3rt',
-      lastNotifiedKey: '',
-      aiStoryLoaded: false,
-      aiSectorLoaded: false,
-      aiStory: null,
-      aiSector: null
+      simulatedTime: '',
+      tradeChecks: [false, false, false],
+      settings: { breakMins: 45, leadMins: 10, subjectFilter: 'ALL', morningBriefTime: '06:30', soundEnabled: true, lightMode: false },
+      scheduleDays: [
+        { iso: '2026-12-21', label: 'Maandag 21 december', weekday: 1, holiday: true, lessons: [] }
+      ],
+      dailyStates: {},
+      doneTasksByDay: {},
+      goalsBank: [
+        { id: 'log-1', subject: 'Agrologistiek', title: 'Klantorder-ontkoppelpunt (KOOP) & Push vs. Pull', trigger: 'Begin met mindmap', summary: 'Vóór het KOOP werk je op forecast (push); ná het KOOP op klantorder (pull).', question: 'Verschil push vs. pull?', answer: 'Forecast vs. klantorder.' },
+        { id: 'bwb-1', subject: 'Bodem, water & bemesting', title: 'pH, EC, CEC en pF-curve', trigger: 'Samenvatting getallen', summary: 'EC meet opgeloste zouten; veldcapaciteit ligt rond pF ≈ 2,0.', question: 'Wat doet hoge EC?', answer: 'Verlaagt waterpotentiaal.' }
+      ],
+      schoolStory: { title: 'Koppel je Worker in Instellingen', readTime: '', paragraphs: ['Vul je Worker URL en APP_AUTH_TOKEN in via Instellen om alles live vanuit Cloudflare D1 te laden.'], takeaways: [], questions: [] },
+      sector: { headline: 'Koppel je Worker', intro: 'Vul je APP_AUTH_TOKEN in via Instellen.', why: '', questions: [] },
+      tradeNews: null,
+      schoolReflections: [],
+      watchlist: []
     };
 
     let activeModalTaskKey = null;
-    let currentCoachBlock = null;
-    let dayPlanCache = {};
+    let currentCoachAction = null;
+    let timerSeconds = 30 * 60;
+    let timerInterval = null;
 
-    function loadState() {
+    function loadLocalCache() {
       try {
-        const saved = localStorage.getItem('zen_assistant_v5');
-        if (saved) state = { ...state, ...JSON.parse(saved) };
-        const cachedPlans = localStorage.getItem(DAYPLAN_STORAGE_KEY);
-        if (cachedPlans) dayPlanCache = JSON.parse(cachedPlans) || {};
-      } catch (e) {
-        console.error(e);
-      }
+        const a = localStorage.getItem(AUTH_KEY);
+        if (a) authConfig = { ...authConfig, ...JSON.parse(a) };
+        const c = localStorage.getItem(CACHE_KEY);
+        if (c) dataStore = { ...dataStore, ...JSON.parse(c) };
+      } catch (e) { console.error(e); }
     }
 
-    function saveState() {
+    function saveLocalCache() {
       try {
-        localStorage.setItem('zen_assistant_v5', JSON.stringify(state));
-      } catch (e) {
-        console.error(e);
-      }
-      syncToWorker();
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authConfig));
+        localStorage.setItem(CACHE_KEY, JSON.stringify(dataStore));
+      } catch (e) { console.error(e); }
     }
 
-    // Stuurt de instellingen die de server nodig heeft voor meldingen (ook als de app dicht is).
-    let syncTimer = null;
-    function syncToWorker() {
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(async () => {
-        if (!GEMINI_WORKER_URL) return;
-        try {
-          const story = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
-          const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
-          const goals = (state.activeGoalIds || []).slice(0, 2).map(id => {
-            const g = getGoalById(id);
-            return { title: g.title, subject: g.subject, trigger: g.trigger };
-          });
-          const dayPlans = {};
-          Object.entries(dayPlanCache || {}).forEach(([iso, p]) => {
-            if (p && (p.phonePush || p.plan)) dayPlans[iso] = p.phonePush || p.plan;
-          });
-          const payload = {
-            breakMins: parseInt(state.breakMins, 10) || 45,
-            leadMins: parseInt(state.leadMins, 10) || 10,
-            ntfyTopic: (state.ntfyTopic || '').trim(),
-            goals,
-            storyTitle: String(story.title || '').split('—')[0].trim(),
-            sectorTitle: String(sector.headline || '').replace('Kijk eens naar ', ''),
-            dayPlans
-          };
-          const json = JSON.stringify(payload);
-          if (localStorage.getItem('zen_last_sync') === json) return; // niets veranderd: geen KV-write
-          const res = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/sync', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: json
-          });
-          if (res.ok) localStorage.setItem('zen_last_sync', json);
-          else console.warn('sync mislukt', res.status);
-        } catch (e) {
-          console.warn('sync mislukt:', e);
+    function setSyncPill(text) {
+      const el = document.getElementById('sync-status-pill');
+      if (el) el.textContent = text;
+    }
+
+    async function apiFetch(path, options = {}) {
+      if (!authConfig.workerUrl |
+
+| !authConfig.token) {
+        throw new Error('Stel eerst je Worker URL en token in via Instellen.');
+      }
+      const res = await fetch(authConfig.workerUrl.replace(/\/$/, '') + path, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authConfig.token}`,
+          ...(options.headers |
+
+| {})
         }
-      }, 800);
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error |
+
+| `HTTP ${res.status}`);
+      return json;
     }
 
-    function saveDayPlanCache() {
-      try {
-        const entries = Object.entries(dayPlanCache).slice(-14);
-        dayPlanCache = Object.fromEntries(entries);
-        localStorage.setItem(DAYPLAN_STORAGE_KEY, JSON.stringify(dayPlanCache));
-      } catch (e) {
-        console.error(e);
-      }
-      syncToWorker();
-    }
-
-    function playChime() {
-      if (!state.soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(740, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch {}
-    }
-
-    async function sendPhoneNudge(title, message) {
-      const topic = (state.ntfyTopic || '').trim();
-      if (!topic) {
-        console.warn('ntfy: geen topic ingesteld');
+    async function syncBootstrap(preserveDayIso = null) {
+      if (!authConfig.token) {
+        setSyncPill('Token nodig');
         return false;
       }
-
-      const safeTitle = String(title || 'Mijn Assistent').slice(0, 120);
-      const safeMessage = String(message || '').slice(0, 1500);
-
-      // 1) Direct naar ntfy.sh (werkt ook zonder Worker)
+      setSyncPill('Synchroniseren…');
       try {
-        const direct = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-          method: 'POST',
-          headers: {
-            'Title': safeTitle,
-            'Priority': 'default',
-          },
-          body: safeMessage,
-        });
-        if (direct.ok) return true;
-        console.warn('ntfy direct HTTP', direct.status);
-      } catch (e) {
-        console.warn('ntfy direct mislukt:', e);
-      }
+        const payload = await apiFetch('/api/bootstrap');
+        const currentIso = preserveDayIso |
 
-      // 2) Fallback via Worker
-      if (!GEMINI_WORKER_URL) return false;
-      try {
-        const res = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/notify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, title: safeTitle, message: safeMessage })
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          console.warn('ntfy worker fout:', err.error || res.status);
-          return false;
-        }
+| (dataStore.scheduleDays[dataStore.dayIndex]?.iso) |
+| payload.targetIso;
+        dataStore.settings = payload.settings |
+
+| dataStore.settings;
+        dataStore.scheduleDays = payload.scheduleDays?.length ? payload.scheduleDays : dataStore.scheduleDays;
+        dataStore.dailyStates = payload.dailyStates |
+
+| {};
+        dataStore.doneTasksByDay = payload.doneTasksByDay |
+
+| {};
+        dataStore.goalsBank = payload.goalsBank?.length ? payload.goalsBank : dataStore.goalsBank;
+        dataStore.schoolStory = payload.schoolStory |
+
+| dataStore.schoolStory;
+        dataStore.sector = payload.sector |
+
+| dataStore.sector;
+        dataStore.tradeNews = payload.tradeNews |
+
+| null;
+        dataStore.schoolReflections = payload.schoolReflections |
+
+| [];
+        dataStore.watchlist = payload.watchlist |
+
+| [];
+
+        const idx = dataStore.scheduleDays.findIndex(d => d.iso === currentIso);
+        const todayIdx = dataStore.scheduleDays.findIndex(d => d.iso === payload.now?.iso);
+        dataStore.dayIndex = idx !== -1 ? idx : (todayIdx !== -1 ? todayIdx : 0);
+
+        saveLocalCache();
+        setSyncPill('D1 Live');
+        renderAll();
         return true;
-      } catch (e) {
-        console.warn('ntfy worker mislukt:', e);
+      } catch (err) {
+        console.warn('Bootstrap mislukt:', err.message);
+        setSyncPill('Offline cache');
         return false;
       }
     }
 
-    function showCoachAlert(title, sub, actionLabel, onActionFn, forcePhone = false) {
-      currentCoachBlock = { onActionFn };
-      document.getElementById('coach-alert-title').textContent = title;
-      document.getElementById('coach-alert-sub').textContent = sub;
-      document.getElementById('coach-alert-action').textContent = actionLabel || 'Start nu';
-      document.getElementById('coach-alert-banner').classList.remove('hidden');
-      playChime();
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification(title, { body: sub });
-        } catch {}
-      }
-      if (forcePhone && state.ntfyTopic) {
-        sendPhoneNudge(title, sub);
-      }
-    }
-
-    function dismissCoachAlert() {
-      document.getElementById('coach-alert-banner').classList.add('hidden');
-    }
-
-    function actOnCoachAlert() {
-      const fn = currentCoachBlock?.onActionFn;
-      dismissCoachAlert();
-      if (typeof fn === 'function') fn();
-    }
+    function toMins(hhmm) { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; }
+    function toHHMM(mins) { return `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; }
 
     function getEffectiveNow() {
       const realNow = new Date();
-      const yyyy = realNow.getFullYear();
-      const mm = String(realNow.getMonth() + 1).padStart(2, '0');
-      const dd = String(realNow.getDate()).padStart(2, '0');
-      const todayIso = `${yyyy}-${mm}-${dd}`;
-      let currentMins = realNow.getHours() * 60 + realNow.getMinutes();
-      let isSimulated = false;
-
-      if (state.simulatedTime && /^\d{2}:\d{2}$/.test(state.simulatedTime)) {
-        currentMins = toMins(state.simulatedTime);
-        isSimulated = true;
-      }
-      return { todayIso, currentMins, hhmm: toHHMM(currentMins), isSimulated };
+      const iso = `${realNow.getFullYear()}-${String(realNow.getMonth() + 1).padStart(2, '0')}-${String(realNow.getDate()).padStart(2, '0')}`;
+      const isSim = Boolean(dataStore.simulatedTime && /^\d{2}:\d{2}$/.test(dataStore.simulatedTime));
+      const currentMins = isSim ? toMins(dataStore.simulatedTime) : (realNow.getHours() * 60 + realNow.getMinutes());
+      return { todayIso: iso, currentMins, hhmm: toHHMM(currentMins), isSim };
     }
 
-    function updateClocksAndDeviceLabel() {
-      const nowInfo = getEffectiveNow();
-      const headerClock = document.getElementById('header-live-clock');
-      const sidebarClock = document.getElementById('sidebar-clock');
-      if (headerClock) headerClock.textContent = nowInfo.hhmm;
-      if (sidebarClock) sidebarClock.textContent = nowInfo.hhmm;
-    }
-
-    const TAB_ORDER = ['agenda', 'school', 'sector', 'news'];
-    const TAB_TITLES = {
-      agenda: 'Dagagenda',
-      school: 'Schoolverhaal',
-      sector: 'Sector Leren',
-      news: 'Trade News'
-    };
-
-    function switchTab(tabName) {
-      if (!TAB_ORDER.includes(tabName)) tabName = 'agenda';
-      state.activeTab = tabName;
-      saveState();
-
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      const activeEl = document.getElementById(`view-${tabName}`);
-      if (activeEl) {
-        activeEl.classList.remove('hidden');
-        activeEl.classList.remove('fade-in');
-        void activeEl.offsetWidth;
-        activeEl.classList.add('fade-in');
-      }
-
-      document.getElementById('header-page-title').textContent = TAB_TITLES[tabName];
-
-      TAB_ORDER.forEach(t => {
-        const btn = document.getElementById(`nav-${t}`);
-        if (btn) {
-          btn.style.opacity = t === tabName ? '1' : '0.45';
-          btn.classList.toggle('font-semibold', t === tabName);
-        }
-        const sideBtn = document.getElementById(`side-nav-${t}`);
-        if (sideBtn) {
-          sideBtn.classList.toggle('bg-[#263244]', t === tabName);
-          sideBtn.classList.toggle('text-[#FFFFFF]', t === tabName);
-          sideBtn.classList.toggle('font-semibold', t === tabName);
-        }
-      });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function toMins(hhmm) {
-      const [h, m] = hhmm.split(':').map(Number);
-      return h * 60 + m;
-    }
-
-    function toHHMM(totalMins) {
-      const h = Math.floor(totalMins / 60) % 24;
-      const m = totalMins % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    function changeDay(delta) {
-      const next = state.dayIndex + delta;
-      if (next >= 0 && next < SCHEDULE_DAYS.length) {
-        state.dayIndex = next;
-        saveState();
-        renderAgenda();
-      }
+    function updateClocks() {
+      const { hhmm } = getEffectiveNow();
+      const hc = document.getElementById('header-live-clock');
+      const sc = document.getElementById('sidebar-clock');
+      if (hc) hc.textContent = hhmm;
+      if (sc) sc.textContent = hhmm;
     }
 
     function getGoalById(id) {
-      return STUDY_GOALS_BANK.find(g => g.id === id) || STUDY_GOALS_BANK[0];
+      return dataStore.goalsBank.find(g => g.id === id) |
+
+| dataStore.goalsBank[0];
     }
 
-    function drawNewGoalsForDay() {
-      const pool = state.subjectFilter === 'ALL'
-        ? STUDY_GOALS_BANK
-        : STUDY_GOALS_BANK.filter(g => g.subject === state.subjectFilter);
-      const candidates = pool.filter(g => !state.activeGoalIds.includes(g.id));
-      const source = candidates.length >= 2 ? candidates : pool;
-      const shuffled = [...source].sort(() => Math.random() - 0.5);
-      state.activeGoalIds = [shuffled[0].id, (shuffled[1] || shuffled[0]).id];
-      saveState();
-      renderAgenda();
-      updateSidePanels();
-      showToast('Nieuwe leerdoelen klaargezet!');
-    }
+    function getGoalIdsForDay(iso) {
+      return dataStore.dailyStates[iso]?.goalIds |
 
-    function toggleShowPastLessons() {
-      state.showPastLessons = !state.showPastLessons;
-      saveState();
-      renderAgenda();
+| [dataStore.goalsBank[0]?.id |
+| 'log-1', dataStore.goalsBank[1]?.id |
+| 'bwb-1'];
     }
 
     function buildDayBlocks(day) {
-      const isWeekend = day.weekday === 0 || day.weekday === 6;
-      const isFootballDay = day.weekday === 2 || day.weekday === 4;
+      if (!day |
+
+| day.holiday |
+| day.weekday === 0 |
+| day.weekday === 6) return [];
       const hasLessons = day.lessons && day.lessons.length > 0;
-      const isWorkDay = !isWeekend && !hasLessons;
+      const isFootballDay = day.weekday === 2 |
 
-      if (isWeekend) return [];
-
+| day.weekday === 4;
       const blocks = [];
-      let lastActivityEndMins = 12 * 60;
+      let lastEnd = 12 * 60;
 
       if (hasLessons) {
         day.lessons.forEach(les => {
-          lastActivityEndMins = Math.max(lastActivityEndMins, toMins(les.end));
-          blocks.push({
-            kind: 'lesson',
-            title: les.title,
-            sub: les.sub,
-            startMins: toMins(les.start),
-            endMins: toMins(les.end),
-            start: les.start,
-            end: les.end
-          });
+          lastEnd = Math.max(lastEnd, toMins(les.end));
+          blocks.push({ kind: 'lesson', title: les.title, sub: les.sub, startMins: toMins(les.start), endMins: toMins(les.end), start: les.start, end: les.end });
         });
-      } else if (isWorkDay) {
-        lastActivityEndMins = 17 * 60;
-        blocks.push({
-          kind: 'work',
-          title: 'Werk',
-          sub: day.holiday ? 'Kerstvakantie • Vaste werkdag' : 'Vrije schooldag • Vaste werkdag',
-          startMins: 360,
-          endMins: 1020,
-          start: '06:00',
-          end: '17:00'
-        });
+      } else {
+        lastEnd = 17 * 60;
+        blocks.push({ kind: 'work', title: 'Werk', sub: 'Vrije schooldag • Vaste werkdag', startMins: 360, endMins: 1020, start: '06:00', end: '17:00' });
       }
 
-      const breakMins = parseInt(state.breakMins, 10) || 45;
-      const g1 = getGoalById(state.activeGoalIds[0]);
-      const g2 = getGoalById(state.activeGoalIds[1]);
-      const currentStory = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
-      const currentSector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
-
+      const goalIds = getGoalIdsForDay(day.iso);
+      const g1 = getGoalById(goalIds[0]);
+      const g2 = getGoalById(goalIds[1]);
       let studyTasks = [
-        { key: 'goal-0', title: `Leerdoel 1 — ${g1.title}`, trigger: `${g1.subject} • ${g1.trigger}`, actionType: 'goal', goalId: g1.id, duration: 25 },
-        { key: 'goal-1', title: `Leerdoel 2 — ${g2.title}`, trigger: `${g2.subject} • ${g2.trigger}`, actionType: 'goal', goalId: g2.id, duration: 25 },
-        { key: 'keten', title: `Keten leren — ${currentStory.title.split('—')[0].trim()}`, trigger: 'Lees + beantwoord de terugkoppelvragen (25 min)', actionType: 'tab', targetTab: 'school', duration: 25 },
-        { key: 'sector', title: `Sector leren — ${currentSector.headline.replace('Kijk eens naar ', '')}`, trigger: 'Analyseer + schrijf kort verslag (25 min)', actionType: 'tab', targetTab: 'sector', duration: 25 }
+        { key: 'goal-0', title: `Leerdoel 1 — ${g1.title}`, sub: `${g1.subject} • ${g1.trigger}`, actionType: 'goal', goalId: g1.id, duration: 25 },
+        { key: 'goal-1', title: `Leerdoel 2 — ${g2.title}`, sub: `${g2.subject} • ${g2.trigger}`, actionType: 'goal', goalId: g2.id, duration: 25 },
+        { key: 'keten', title: `Keten leren — ${(dataStore.schoolStory.title |
+
+| '').split('—')[0].trim()}`, sub: 'Lees + terugkoppelvragen (25 min)', actionType: 'tab', targetTab: 'school', duration: 25 },
+        { key: 'sector', title: `Sector leren — ${(dataStore.sector.headline |
+
+| '').replace('Kijk eens naar ', '')}`, sub: 'Analyse + kort verslag (25 min)', actionType: 'tab', targetTab: 'sector', duration: 25 }
       ];
 
-      let actualBreak = breakMins;
-      let cursor = lastActivityEndMins;
+      let actualBreak = Number(dataStore.settings.breakMins) |
+
+| 45;
+      let cursor = lastEnd;
       const microBreak = 8;
 
       if (isFootballDay) {
-        const footballStart = 19 * 60;
-        const availableMins = footballStart - lastActivityEndMins;
-        const neededPerTask = 25 + microBreak;
-        if (availableMins < actualBreak + studyTasks.length * neededPerTask) {
+        const available = 19 * 60 - lastEnd;
+        const needed = 25 + microBreak;
+        if (available < actualBreak + studyTasks.length * needed) {
           actualBreak = Math.min(actualBreak, 25);
-          const maxTasks = Math.max(1, Math.floor((availableMins - actualBreak) / neededPerTask));
-          studyTasks = studyTasks.slice(0, maxTasks);
+          studyTasks = studyTasks.slice(0, Math.max(1, Math.floor((available - actualBreak) / needed)));
         }
       } else {
-        if (studyTasks.length > 3) studyTasks = studyTasks.slice(0, 3);
+        studyTasks = studyTasks.slice(0, 3);
       }
 
-      blocks.push({
-        kind: 'break',
-        title: `Rust & opladen (${actualBreak} min)`,
-        sub: 'Eten, lopen, even niks — dit is verplicht herstel',
-        startMins: cursor,
-        endMins: cursor + actualBreak,
-        start: toHHMM(cursor),
-        end: toHHMM(cursor + actualBreak)
-      });
+      blocks.push({ kind: 'break', title: `Rust & opladen (${actualBreak} min)`, sub: 'Eten, lopen, even niks', startMins: cursor, endMins: cursor + actualBreak, start: toHHMM(cursor), end: toHHMM(cursor + actualBreak) });
       cursor += actualBreak;
 
       studyTasks.forEach((task, idx) => {
-        const dur = task.duration || 25;
-        blocks.push({
-          kind: 'study',
-          key: task.key,
-          title: task.title,
-          sub: task.trigger,
-          startMins: cursor,
-          endMins: cursor + dur,
-          start: toHHMM(cursor),
-          end: toHHMM(cursor + dur),
-          actionType: task.actionType,
-          goalId: task.goalId,
-          targetTab: task.targetTab
-        });
-        cursor += dur;
-
+        blocks.push({ kind: 'study', key: task.key, title: task.title, sub: task.sub, startMins: cursor, endMins: cursor + 25, start: toHHMM(cursor), end: toHHMM(cursor + 25), actionType: task.actionType, goalId: task.goalId, targetTab: task.targetTab });
+        cursor += 25;
         if (idx < studyTasks.length - 1) {
-          blocks.push({
-            kind: 'break',
-            title: `Micro-pauze (${microBreak} min)`,
-            sub: 'Even strekken, water, scherm weg — voorkomt vermoeidheid',
-            startMins: cursor,
-            endMins: cursor + microBreak,
-            start: toHHMM(cursor),
-            end: toHHMM(cursor + microBreak)
-          });
+          blocks.push({ kind: 'break', title: `Micro-pauze (${microBreak} min)`, sub: 'Even strekken en water', startMins: cursor, endMins: cursor + microBreak, start: toHHMM(cursor), end: toHHMM(cursor + microBreak) });
           cursor += microBreak;
         }
       });
 
       if (isFootballDay) {
-        blocks.push({
-          kind: 'football',
-          title: 'Voetbal',
-          sub: 'Vaste trainings- / wedstrijdavond',
-          startMins: 19 * 60,
-          endMins: 23 * 60,
-          start: '19:00',
-          end: '23:00'
-        });
+        blocks.push({ kind: 'football', title: 'Voetbal', sub: 'Vaste trainings- / wedstrijdavond', startMins: 19 * 60, endMins: 23 * 60, start: '19:00', end: '23:00' });
       }
-
       return blocks;
     }
 
-    function buildNaturalDayPlan(day, blocks) {
-      if (!blocks || blocks.length === 0) {
-        if (day.weekday === 0 || day.weekday === 6) {
-          return 'Weekend — geen vaste blokken. Pak zelf 1–2 focus-sprints als je wilt, of geniet van de rust.';
-        }
-        return 'Geen vaste lessen vandaag. Plan zelf 2–3 korte focusblokken of kijk of er werk staat.';
-      }
+    function buildLocalDayPlan(day, blocks) {
+      if (!day) return '';
+      if (day.holiday) return 'Vandaag is het vakantie — geen vaste lessen of werkblokken. Geniet van je vrije dag.';
+      if (day.weekday === 0 |
 
-      const lessons = blocks.filter(b => b.kind === 'lesson' || b.kind === 'work');
-      const breaks = blocks.filter(b => b.kind === 'break');
+| day.weekday === 6) return 'Weekend — geen vaste blokken gepland.';
+      const lessons = blocks.filter(b => b.kind === 'lesson' |
+
+| b.kind === 'work');
+      const mainBreak = blocks.find(b => b.kind === 'break' && (b.endMins - b.startMins) >= 20);
       const study = blocks.filter(b => b.kind === 'study');
       const football = blocks.find(b => b.kind === 'football');
-
       const parts = [];
-
-      if (lessons.length > 0) {
-        const first = lessons[0];
-        const last = lessons[lessons.length - 1];
-        if (lessons.length === 1) {
-          parts.push(`Je hebt ${first.title.toLowerCase()} van ${first.start} tot ${first.end}.`);
-        } else {
-          parts.push(`Eerst lessen/werk van ${first.start} tot ${last.end} (${lessons.length} blokken).`);
-        }
-      }
-
-      const mainBreak = breaks.find(b => (b.endMins - b.startMins) >= 20);
-      if (mainBreak) {
-        parts.push(`Daarna ${mainBreak.start}–${mainBreak.end}: rust, eten en opladen.`);
-      }
-
-      if (study.length > 0) {
-        const studyBits = study.map(s => `${s.start} ${s.title.replace(/^Leerdoel \d+ — /, '').replace(/^Keten leren — /, 'keten: ').replace(/^Sector leren — /, 'sector: ')}`);
-        if (study.length === 1) {
-          parts.push(`Daarna focus: ${studyBits[0]}.`);
-        } else {
-          parts.push(`Daarna focusblokken: ${studyBits.join(' → ')}.`);
-        }
-      }
-
-      if (football) {
-        parts.push(`Avond: voetbal ${football.start}–${football.end}.`);
-      }
-
-      return parts.join(' ') || 'Kijk in de agenda voor de exacte blokken.';
-    }
-
-    function buildDayPlanPrompt(day, blocks, nowInfo) {
-      const scheduleLines = (blocks || []).map(b => {
-        const kindLabel = {
-          lesson: 'LES',
-          work: 'WERK',
-          break: 'RUST',
-          study: 'FOCUS',
-          football: 'VOETBAL'
-        }[b.kind] || b.kind;
-        return `- ${b.start}–${b.end} [${kindLabel}] ${b.title}${b.sub ? ` (${b.sub})` : ''}`;
-      }).join('\n');
-
-      const nowLine = nowInfo
-        ? `Huidige tijd: ${nowInfo.hhmm}${nowInfo.isSimulated ? ' (gesimuleerd)' : ''}.`
-        : '';
-
-      return [
-        'Je bent de persoonlijke dag-coach van een hbo-student (tuinbouw/agribusiness + interesse in investment banking).',
-        'Schrijf in het Nederlands een kort, helder dagplan in spreektaal — alsof je tegen hem praat.',
-        'Max 4-5 zinnen, noem concrete tijden, focus op wat nog relevant is en eindig met de eerstvolgende stap.',
-        `Datum: ${day.label} (${day.iso}).`,
-        nowLine,
-        day.holiday ? 'Let op: vakantiedag.' : '',
-        'Agenda-blokken:',
-        scheduleLines || '- (geen blokken)',
-        'Geef uitsluitend geldige JSON terug:',
-        '{"plan":"Het dagplan in spreektaal.","nextAction":"Eén zin: wat je NU of als volgende moet doen.","phonePush":"Max 2 korte zinnen voor een telefoonmelding."}'
-      ].filter(Boolean).join('\n');
-    }
-
-    async function generateAIDayPlan(day, blocks, nowInfo, force = false) {
-      const cacheKey = day.iso;
-      if (!force && dayPlanCache[cacheKey]) return dayPlanCache[cacheKey];
-      if (!force) return null;
-      if (!GEMINI_WORKER_URL || GEMINI_WORKER_URL.includes('VUL_HIER')) return null;
-
-      try {
-        const response = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'dayplan',
-            context: buildDayPlanPrompt(day, blocks, nowInfo),
-            dayIso: day.iso,
-            label: day.label
-          })
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'dayplan mislukt');
-        if (!data.plan) throw new Error('Geen plan in antwoord');
-        dayPlanCache[cacheKey] = data;
-        saveDayPlanCache();
-        return data;
-      } catch (err) {
-        console.warn('AI-dagplan mislukt, gebruik lokaal plan:', err.message);
-        return null;
-      }
-    }
-
-    function applyDayPlanToUI(day, blocks) {
-      const planEl = document.getElementById('coach-day-plan');
-      const sourceBadge = document.getElementById('dayplan-source-badge');
-      if (!planEl) return;
-
-      const cached = dayPlanCache[day.iso];
-      if (cached && cached.plan) {
-        planEl.textContent = cached.plan;
-        if (sourceBadge) sourceBadge.textContent = 'AI-plan (gecachet)';
-      } else {
-        planEl.textContent = buildNaturalDayPlan(day, blocks);
-        if (sourceBadge) sourceBadge.textContent = 'Lokaal overzicht (0 API-calls)';
-      }
-    }
-
-    async function forceRefreshAIDayPlan() {
-      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
-      const nowInfo = getEffectiveNow();
-      const blocks = buildDayBlocks(day);
-      const planEl = document.getElementById('coach-day-plan');
-      if (planEl) planEl.textContent = 'AI maakt nieuw dagplan…';
-      delete dayPlanCache[day.iso];
-      saveDayPlanCache();
-      await generateAIDayPlan(day, blocks, nowInfo, true);
-      applyDayPlanToUI(day, blocks);
-      showToast('AI-dagplan opgehaald en opgeslagen');
-    }
-
-    function getCurrentStatusTarget(day, blocks, nowInfo) {
-      const isToday = day.iso === nowInfo.todayIso;
-      const isPastDay = day.iso < nowInfo.todayIso;
-
-      if (isPastDay) {
-        return { mode: 'none', block: null };
-      }
-
-      if (!isToday) {
-        return { mode: 'first_of_day', block: blocks[0] || null };
-      }
-
-      const activeBlock = blocks.find(b => nowInfo.currentMins >= b.startMins && nowInfo.currentMins < b.endMins);
-      if (activeBlock) {
-        return { mode: 'active', block: activeBlock };
-      }
-
-      const nextBlock = blocks.find(b => nowInfo.currentMins < b.startMins);
-      if (nextBlock) {
-        const minsUntil = nextBlock.startMins - nowInfo.currentMins;
-        const leadMins = parseInt(state.leadMins, 10) || 10;
-        if (minsUntil > 0 && minsUntil <= leadMins) {
-          return { mode: 'upcoming_soon', block: nextBlock, minsUntil };
-        }
-        return { mode: 'next', block: nextBlock, minsUntil };
-      }
-
-      return { mode: 'none', block: null };
-    }
-
-    function updateCoachForDay(day, blocks, nowInfo) {
-      const headlineEl = document.getElementById('coach-now-headline');
-      const detailEl = document.getElementById('coach-now-detail');
-      const startBtn = document.getElementById('coach-now-start-btn');
-      if (!headlineEl || !detailEl) return;
-
-      applyDayPlanToUI(day, blocks);
-
-      const status = getCurrentStatusTarget(day, blocks, nowInfo);
-      const target = status.block;
-
-      if (!target || status.mode === 'none') {
-        headlineEl.textContent = `Het is nu ${nowInfo.hhmm} — er staan geen blokken meer gepland voor vandaag.`;
-        detailEl.textContent = 'Rust uit of pak zelf een kort focusblok bij Schoolverhaal of Sector Leren.';
-        if (startBtn) {
-          startBtn.onclick = () => switchTab('school');
-        }
-        return;
-      }
-
-      if (status.mode === 'active') {
-        headlineEl.textContent = `NU BEZIG (${nowInfo.hhmm}): ${target.title} (${target.start}–${target.end})`;
-      } else if (status.mode === 'upcoming_soon') {
-        headlineEl.textContent = `OVER ${status.minsUntil} MIN (${target.start}): ${target.title}`;
-      } else if (status.mode === 'next') {
-        headlineEl.textContent = `VOLGEND BLOK (${target.start}–${target.end}): ${target.title}`;
-      } else {
-        headlineEl.textContent = `EERSTE BLOK (${target.start}–${target.end}): ${target.title}`;
-      }
-      detailEl.textContent = target.sub;
-
-      if (startBtn) {
-        startBtn.onclick = () => {
-          if (target.actionType === 'goal') openGoalModal(target.goalId, target.key);
-          else if (target.actionType === 'tab') switchTab(target.targetTab);
-          else {
-            resetTimer();
-            toggleTimer();
-            showToast('Timer gestart!');
-          }
-        };
-      }
-
-      if (day.iso === nowInfo.todayIso && (status.mode === 'active' || status.mode === 'upcoming_soon')) {
-        const alertKey = `${day.iso}-${status.mode}-${target.start}-${target.title}`;
-        if (state.lastNotifiedKey !== alertKey) {
-          state.lastNotifiedKey = alertKey;
-          saveState();
-
-          const notifyTitle = status.mode === 'upcoming_soon'
-            ? `Over ${status.minsUntil} min: ${target.title}`
-            : `Nu: ${target.title}`;
-          const notifyBody = `${target.start}–${target.end} • ${target.sub}`;
-
-          showCoachAlert(
-            notifyTitle,
-            notifyBody,
-            target.actionType ? 'Open blok' : 'Start timer',
-            startBtn?.onclick,
-            false
-          );
-        }
-      }
-    }
-
-    function triggerNowNudge(forcePhone = false) {
-      const nowInfo = getEffectiveNow();
-      const todayIdx = SCHEDULE_DAYS.findIndex(d => d.iso === nowInfo.todayIso);
-      const day = todayIdx !== -1 ? SCHEDULE_DAYS[todayIdx] : (SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0]);
-      const blocks = buildDayBlocks(day);
-      const status = getCurrentStatusTarget(day, blocks, nowInfo);
-      const target = status.block;
-
-      if (!target || status.mode === 'none') {
-        const msg = `Het is nu ${nowInfo.hhmm}. Er staat nu geen gepland blok meer; pak eventueel zelf 25 min voor Schoolverhaal of Sector Leren.`;
-        showCoachAlert(`Nu (${nowInfo.hhmm}): Geen blok gepland`, msg, 'Open Schoolverhaal', () => switchTab('school'), forcePhone);
-        if (forcePhone && !state.ntfyTopic) {
-          showToast('Zet eerst je ntfy-topic in Instellingen');
-          openSettingsModal();
-        } else if (forcePhone) {
-          showToast('Actuele status naar telefoon gestuurd');
-        }
-        return;
-      }
-
-      const title = status.mode === 'upcoming_soon'
-        ? `Over ${status.minsUntil} min: ${target.title}`
-        : status.mode === 'active'
-          ? `Nu bezig: ${target.title}`
-          : `Volgend blok (${target.start}): ${target.title}`;
-      const body = `Nu ${nowInfo.hhmm} • Blok ${target.start}–${target.end} • ${target.sub}`;
-
-      showCoachAlert(
-        title,
-        body,
-        target.actionType ? 'Start nu' : 'Start timer',
-        () => {
-          if (target.actionType === 'goal') openGoalModal(target.goalId, target.key);
-          else if (target.actionType === 'tab') switchTab(target.targetTab);
-          else { resetTimer(); toggleTimer(); }
-        },
-        forcePhone
-      );
-      if (forcePhone && state.ntfyTopic) {
-        showToast('Seintje verstuurd naar je telefoon!');
-      } else if (forcePhone && !state.ntfyTopic) {
-        showToast('Zet eerst je ntfy-topic in Instellingen');
-        openSettingsModal();
-      }
-    }
-
-    function startCurrentCoachBlock() {
-      document.getElementById('coach-now-start-btn')?.click();
-    }
-
-    function planTomorrow() {
-      const nextIdx = state.dayIndex + 1;
-      if (nextIdx >= SCHEDULE_DAYS.length) {
-        showToast('Geen volgende dag in de agenda');
-        return;
-      }
-      state.dayIndex = nextIdx;
-      saveState();
-      renderAgenda();
-      const day = SCHEDULE_DAYS[state.dayIndex];
-      const blocks = buildDayBlocks(day);
-      const cached = dayPlanCache[day.iso];
-      const plan = (cached && (cached.phonePush || cached.plan)) || buildNaturalDayPlan(day, blocks);
-      if (state.ntfyTopic) {
-        sendPhoneNudge(`Morgen: ${day.label}`, plan);
-      }
-      showToast('Morgen geopend (0 API-calls)');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function sendDayPlanToPhone() {
-      if (!state.ntfyTopic) {
-        showToast('Zet eerst je ntfy-topic in Instellingen (telefoon)');
-        openSettingsModal();
-        return;
-      }
-      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
-      const blocks = buildDayBlocks(day);
-      const cached = dayPlanCache[day.iso];
-      const plan = (cached && (cached.phonePush || cached.plan)) || buildNaturalDayPlan(day, blocks);
-      sendPhoneNudge(`Dagplan ${day.label}`, plan);
-      showToast('Dagplan naar je telefoon gestuurd');
-    }
-
-    function maybeSendMorningPlan() {
-      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
-      const nowInfo = getEffectiveNow();
-      if (day.iso !== nowInfo.todayIso) return;
-      const key = `morning_plan_${day.iso}`;
-      if (localStorage.getItem(key)) return;
-      if (!state.ntfyTopic) return;
-      const blocks = buildDayBlocks(day);
-      const cached = dayPlanCache[day.iso];
-      const plan = (cached && (cached.phonePush || cached.plan)) || buildNaturalDayPlan(day, blocks);
-      sendPhoneNudge(`Vandaag: ${day.label}`, plan);
-      localStorage.setItem(key, '1');
+      if (lessons.length === 1) parts.push(`Je hebt ${lessons[0].title.toLowerCase()} van ${lessons[0].start} tot ${lessons[0].end}.`);
+      else if (lessons.length > 1) parts.push(`Eerst lessen/werk van ${lessons[0].start} tot ${lessons[lessons.length - 1].end} (${lessons.length} blokken).`);
+      if (mainBreak) parts.push(`Daarna ${mainBreak.start}–${mainBreak.end}: rust en opladen.`);
+      if (study.length) parts.push(`Focus: ${study.map(s => `${s.start} ${s.title.split('—')[0].trim()}`).join(' → ')}.`);
+      if (football) parts.push(`Avond: voetbal ${football.start}–${football.end}.`);
+      return parts.join(' ');
     }
 
     function renderAgenda() {
-      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
+      const day = dataStore.scheduleDays[dataStore.dayIndex] |
+
+| dataStore.scheduleDays[0];
+      if (!day) return;
       const nowInfo = getEffectiveNow();
       const isToday = day.iso === nowInfo.todayIso;
       const isPastDay = day.iso < nowInfo.todayIso;
-      const isWeekend = day.weekday === 0 || day.weekday === 6;
-      const isFootballDay = day.weekday === 2 || day.weekday === 4;
-      const hasLessons = day.lessons && day.lessons.length > 0;
+      const isWeekend = day.weekday === 0 |
 
-      document.getElementById('prev-day-btn').disabled = state.dayIndex === 0;
-      document.getElementById('next-day-btn').disabled = state.dayIndex === SCHEDULE_DAYS.length - 1;
+| day.weekday === 6;
+
+      document.getElementById('prev-day-btn').disabled = dataStore.dayIndex === 0;
+      document.getElementById('next-day-btn').disabled = dataStore.dayIndex === dataStore.scheduleDays.length - 1;
       document.getElementById('current-date-label').textContent = day.label;
 
-      const badgeParts = [];
-      if (isToday) badgeParts.push('Vandaag');
-      if (day.holiday) badgeParts.push('Kerstvakantie');
-      if (isWeekend) badgeParts.push('Weekend • Vrij');
-      else if (hasLessons) badgeParts.push('Schooldag');
-      else badgeParts.push('Vrije schooldag • Werk');
-      if (isFootballDay) badgeParts.push('Voetbal 19:00');
-      document.getElementById('current-day-badge').textContent = badgeParts.join(' • ');
+      const badges = [];
+      if (isToday) badges.push('Vandaag');
+      if (day.holiday) badges.push('Vakantie');
+      else if (isWeekend) badges.push('Weekend');
+      else if (day.lessons?.length) badges.push('Schooldag');
+      else badges.push('Werkdag');
+      if (!day.holiday && (day.weekday === 2 |
+
+| day.weekday === 4)) badges.push('Voetbal 19:00');
+      document.getElementById('current-day-badge').textContent = badges.join(' • ');
+
+      const blocks = buildDayBlocks(day);
+      const aiPlan = dataStore.dailyStates[day.iso]?.dayPlan;
+      document.getElementById('coach-day-plan').textContent = aiPlan?.plan |
+
+| buildLocalDayPlan(day, blocks);
+      document.getElementById('dayplan-source-badge').textContent = aiPlan?.plan ? 'AI-plan (D1)' : 'Lokaal overzicht';
+
+      const target = isToday
+        ? (blocks.find(b => nowInfo.currentMins >= b.startMins && nowInfo.currentMins < b.endMins) |
+
+| blocks.find(b => nowInfo.currentMins < b.startMins))
+        : blocks[0];
+      const hl = document.getElementById('coach-now-headline');
+      const dt = document.getElementById('coach-now-detail');
+      const sb = document.getElementById('coach-now-start-btn');
+
+      if (!target) {
+        hl.textContent = day.holiday ? 'Vandaag is het vakantie.' : `Geen blokken meer gepland (${nowInfo.hhmm}).`;
+        dt.textContent = 'Rust uit of pak optioneel zelf een focusblok.';
+        sb.onclick = () => switchTab('school');
+      } else {
+        hl.textContent = `${isToday && nowInfo.currentMins >= target.startMins ? 'NU BEZIG' : 'VOLGEND BLOK'} (${target.start}–${target.end}): ${target.title}`;
+        dt.textContent = target.sub;
+        sb.onclick = () => {
+          if (target.actionType === 'goal') openGoalModal(target.goalId, target.key);
+          else if (target.actionType === 'tab') switchTab(target.targetTab);
+          else { resetTimer(); toggleTimer(); }
+        };
+      }
 
       const frame = document.getElementById('agenda-frame');
-      const togglePastBtn = document.getElementById('toggle-past-btn');
+      const toggleBtn = document.getElementById('toggle-past-btn');
+      if (isWeekend |
 
-      if (isWeekend) {
-        togglePastBtn.classList.add('hidden');
-        frame.innerHTML = `<div class="p-10 text-center space-y-2.5"><p class="text-lg font-bold">${day.holiday ? 'Kerstvakantie — Weekend' : 'Weekend — Vrije dag'}</p><p class="text-sm opacity-75">Vandaag staat er niks vast gepland.</p></div>`;
-        updateCoachForDay(day, [], nowInfo);
+| day.holiday) {
+        toggleBtn.classList.add('hidden');
+        frame.innerHTML = `<div class="p-10 text-center space-y-2"><p class="text-lg font-bold">${day.holiday ? 'Kerstvakantie' : 'Weekend'}</p><p class="text-sm opacity-75">Geen vaste blokken gepland.</p></div>`;
         updateSidePanels();
         return;
       }
 
-      const blocks = buildDayBlocks(day);
-      updateCoachForDay(day, blocks, nowInfo);
+      const dayDone = dataStore.doneTasksByDay[day.iso] |
 
-      const dayDoneMap = state.doneTasksByDay[day.iso] || {};
-      let hiddenScheduleCount = 0;
-      let rowsHTML = '';
+| {};
+      let hidden = 0;
+      let html = '';
+      blocks.forEach(b => {
+        const isPast = b.kind !== 'study' && (isPastDay |
 
-      blocks.forEach(block => {
-        const isPastTime = block.kind !== 'study' && (isPastDay || (isToday && nowInfo.currentMins >= block.endMins));
-        const isActiveTime = isToday && nowInfo.currentMins >= block.startMins && nowInfo.currentMins < block.endMins;
-
-        if (isPastTime && !state.showPastLessons) {
-          hiddenScheduleCount++;
-          return;
-        }
-
-        if (block.kind === 'study') {
-          const isDone = Boolean(dayDoneMap[block.key]);
-          const clickHandler = block.actionType === 'goal'
-            ? `openGoalModal('${block.goalId}', '${block.key}')`
-            : `switchTab('${block.targetTab}')`;
-
-          rowsHTML += `
-            <div class="p-5 flex items-start justify-between gap-4 transition hover:bg-[#263244]/25 ${isDone ? 'opacity-50' : ''}">
-              <div class="flex items-start gap-3">
-                <button onclick="toggleDayTaskDone('${day.iso}', '${block.key}')" title="Vink af" class="mt-0.5 w-5 h-5 rounded-full border-2 border-current flex items-center justify-center shrink-0 text-xs font-bold ${isDone ? 'bg-[#263244] text-[#FFFFFF]' : ''}">
-                  ${isDone ? '&#10003;' : ''}
-                </button>
-                <div onclick="${clickHandler}" class="cursor-pointer">
-                  <p class="text-base font-bold leading-snug ${isDone ? 'line-through' : ''}">${escapeHTML(block.title)}</p>
-                  <p class="text-xs opacity-75 mt-1">${escapeHTML(block.sub)}</p>
-                </div>
-              </div>
-              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">${block.start} &ndash; ${block.end}</span>
+| (isToday && nowInfo.currentMins >= b.endMins));
+        const isActive = isToday && nowInfo.currentMins >= b.startMins && nowInfo.currentMins < b.endMins;
+        if (isPast && !dataStore.showPastLessons) { hidden++; return; }
+        if (b.kind === 'study') {
+          const done = Boolean(dayDone[b.key]);
+          const click = b.actionType === 'goal' ? `openGoalModal('${b.goalId}','${b.key}')` : `switchTab('${b.targetTab}')`;
+          html += `<div class="p-5 flex items-start justify-between gap-4 ${done ? 'opacity-50' : ''}">
+            <div class="flex items-start gap-3">
+              <button onclick="toggleDayTaskDone('${day.iso}','${b.key}')" class="mt-0.5 w-5 h-5 rounded-full border-2 border-current flex items-center justify-center shrink-0 text-xs font-bold ${done ? 'bg-[#263244] text-[#FFFFFF]' : ''}">${done ? '&#10003;' : ''}</button>
+              <div onclick="${click}" class="cursor-pointer"><p class="text-base font-bold leading-snug ${done ? 'line-through' : ''}">${esc(b.title)}</p><p class="text-xs opacity-75 mt-1">${esc(b.sub)}</p></div>
             </div>
-          `;
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">${b.start} &ndash; ${b.end}</span>
+          </div>`;
         } else {
-          rowsHTML += `
-            <div class="p-5 flex items-start justify-between gap-4 ${isPastTime ? 'opacity-45' : ''}">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <p class="text-base font-bold leading-snug">${escapeHTML(block.title)}</p>
-                  ${isActiveTime ? '<span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#000000]">Nu bezig</span>' : ''}
-                </div>
-                <p class="text-xs opacity-75 mt-1">${escapeHTML(block.sub)}</p>
-              </div>
-              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">${block.start} &ndash; ${block.end}</span>
-            </div>
-          `;
+          html += `<div class="p-5 flex items-start justify-between gap-4 ${isPast ? 'opacity-45' : ''}">
+            <div><div class="flex items-center gap-2 flex-wrap"><p class="text-base font-bold leading-snug">${esc(b.title)}</p>${isActive ? '<span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#000000]">Nu</span>' : ''}</div><p class="text-xs opacity-75 mt-1">${esc(b.sub)}</p></div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">${b.start} &ndash; ${b.end}</span>
+          </div>`;
         }
       });
+      if (hidden > 0 |
 
-      if (hiddenScheduleCount > 0 || state.showPastLessons) {
-        togglePastBtn.classList.remove('hidden');
-        togglePastBtn.textContent = state.showPastLessons
-          ? 'Verberg voorbije blokken'
-          : `Toon ${hiddenScheduleCount} voorbije ${hiddenScheduleCount === 1 ? 'blok' : 'blokken'}`;
-      } else {
-        togglePastBtn.classList.add('hidden');
-      }
-
-      frame.innerHTML = rowsHTML;
+| dataStore.showPastLessons) {
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.textContent = dataStore.showPastLessons ? 'Verberg voorbije blokken' : `Toon ${hidden} voorbije blokken`;
+      } else toggleBtn.classList.add('hidden');
+      frame.innerHTML = html;
       updateSidePanels();
     }
 
-    function updateSidePanels() {
-      const g1 = getGoalById(state.activeGoalIds[0]);
-      const currentSector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
-      const rgSub = document.getElementById('rail-goal-subject');
-      const rgTitle = document.getElementById('rail-goal-title');
-      const rgSum = document.getElementById('rail-goal-summary');
-      const rgBtn = document.getElementById('rail-goal-btn');
-      if (rgTitle && g1) {
-        rgSub.textContent = g1.subject;
-        rgTitle.textContent = g1.title;
-        rgSum.textContent = g1.summary;
-        rgBtn.onclick = () => openGoalModal(g1.id, 'goal-0');
-      }
-      const rsTitle = document.getElementById('rail-sector-title');
-      const rsIntro = document.getElementById('rail-sector-intro');
-      if (rsTitle && currentSector) {
-        rsTitle.textContent = currentSector.headline;
-        rsIntro.textContent = currentSector.intro;
-      }
-    }
-
-    function toggleDayTaskDone(dayIso, taskKey) {
-      if (!state.doneTasksByDay[dayIso]) state.doneTasksByDay[dayIso] = {};
-      state.doneTasksByDay[dayIso][taskKey] = !state.doneTasksByDay[dayIso][taskKey];
-      saveState();
-      renderAgenda();
-      if (state.doneTasksByDay[dayIso][taskKey]) showToast('Taak afgevinkt!');
-    }
-
-    function openGoalModal(goalId, taskKey) {
-      const goal = getGoalById(goalId);
-      activeModalTaskKey = taskKey;
-      document.getElementById('gm-subject').textContent = goal.subject;
-      document.getElementById('gm-title').textContent = goal.title;
-      document.getElementById('gm-trigger').textContent = goal.trigger;
-      document.getElementById('gm-summary').textContent = goal.summary;
-      document.getElementById('gm-question').textContent = goal.question;
-      const ansBox = document.getElementById('gm-answer-box');
-      ansBox.textContent = goal.answer;
-      ansBox.classList.add('hidden');
-      document.getElementById('gm-reveal-btn').classList.remove('hidden');
-      document.getElementById('goal-modal').classList.remove('hidden');
-    }
-
-    function closeGoalModal() {
-      document.getElementById('goal-modal').classList.add('hidden');
-    }
-
-    function revealGoalAnswer() {
-      document.getElementById('gm-answer-box').classList.remove('hidden');
-      document.getElementById('gm-reveal-btn').classList.add('hidden');
-    }
-
-    function swapSingleGoal() {
-      const slotIdx = activeModalTaskKey === 'goal-1' ? 1 : 0;
-      const pool = state.subjectFilter === 'ALL'
-        ? STUDY_GOALS_BANK
-        : STUDY_GOALS_BANK.filter(g => g.subject === state.subjectFilter);
-      const candidates = pool.filter(g => !state.activeGoalIds.includes(g.id));
-      const pickFrom = candidates.length > 0 ? candidates : pool;
-      const nextGoal = pickFrom[Math.floor(Math.random() * pickFrom.length)];
-      state.activeGoalIds[slotIdx] = nextGoal.id;
-      saveState();
-      renderAgenda();
-      openGoalModal(nextGoal.id, activeModalTaskKey);
-      showToast('Nieuw leerdoel gekozen!');
-    }
-
-    function completeGoalFromModal() {
-      const dayIso = SCHEDULE_DAYS[state.dayIndex].iso;
-      if (activeModalTaskKey) {
-        if (!state.doneTasksByDay[dayIso]) state.doneTasksByDay[dayIso] = {};
-        state.doneTasksByDay[dayIso][activeModalTaskKey] = true;
-        saveState();
-        renderAgenda();
-      }
-      closeGoalModal();
-      showToast('Leerdoel afgerond!');
-    }
-
-    function openSettingsModal() {
-      document.getElementById('input-break-mins').value = String(state.breakMins || 45);
-      document.getElementById('input-lead-mins').value = String(state.leadMins || 10);
-      document.getElementById('input-subject-filter').value = state.subjectFilter || 'ALL';
-      document.getElementById('input-sim-time').value = state.simulatedTime || '';
-      document.getElementById('input-sound-enabled').checked = Boolean(state.soundEnabled);
-      document.getElementById('input-ntfy-topic').value = state.ntfyTopic || '';
-      document.getElementById('settings-modal').classList.remove('hidden');
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
-    }
-
-    function resetSimulatedTime() {
-      document.getElementById('input-sim-time').value = '';
-    }
-
-    function saveSettingsModal() {
-      state.breakMins = parseInt(document.getElementById('input-break-mins').value, 10) || 45;
-      state.leadMins = parseInt(document.getElementById('input-lead-mins').value, 10) || 10;
-      state.simulatedTime = document.getElementById('input-sim-time').value || '';
-      state.soundEnabled = document.getElementById('input-sound-enabled').checked;
-      state.ntfyTopic = document.getElementById('input-ntfy-topic').value.trim();
-      const newFilter = document.getElementById('input-subject-filter').value;
-      const filterChanged = newFilter !== state.subjectFilter;
-      state.subjectFilter = newFilter;
-      state.lastNotifiedKey = '';
-
-      updateClocksAndDeviceLabel();
-      if (filterChanged) drawNewGoalsForDay();
-      else {
-        saveState();
-        renderAgenda();
-      }
-      closeSettingsModal();
-      showToast('Instellingen opgeslagen!');
-    }
-
-    let timerSeconds = 30 * 60;
-    let timerInterval = null;
-
-    function updateTimerUI() {
-      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-      const s = String(timerSeconds % 60).padStart(2, '0');
-      const el = document.getElementById('timer-display');
-      if (el) el.textContent = `${m}:${s}`;
-    }
-
-    function toggleTimer() {
-      const btn = document.getElementById('timer-btn');
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        if (btn) btn.textContent = 'Start';
-      } else {
-        if (btn) btn.textContent = 'Pauze';
-        timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds--;
-            updateTimerUI();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            if (btn) btn.textContent = 'Start';
-            showCoachAlert('30 minuten klaar!', 'Schrijf nu in 2-3 zinnen op wat je hebt gelezen en geleerd.', 'Naar vragen', () => switchTab('school'), true);
-          }
-        }, 1000);
-      }
-    }
-
-    function resetTimer() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = null;
-      timerSeconds = 30 * 60;
-      updateTimerUI();
-      const btn = document.getElementById('timer-btn');
-      if (btn) btn.textContent = 'Start';
-    }
-
-    function startFocusFromTab() {
-      resetTimer();
-      switchTab('agenda');
-      toggleTimer();
-      showToast('30 min verdiepingstimer gestart!');
-    }
-
     function renderSchoolStory() {
-      const idx = state.storyIndex % SCHOOL_STORIES.length;
-      const story = state.aiStory || SCHOOL_STORIES[idx];
+      const s = dataStore.schoolStory |
 
-      document.getElementById('chapter-label').textContent = state.aiStory ? 'AI-gegenereerd • Tuinbouw & Agribusiness' : `Hoofdstuk ${idx + 1} • Tuinbouw & Agribusiness`;
-      document.getElementById('chapter-readtime').textContent = story.readTime || 'Leestijd: circa 4 min';
-      document.getElementById('story-title').textContent = story.title;
-      document.getElementById('book-content').innerHTML = (story.paragraphs || []).map(p => `<p>${escapeHTML(p)}</p>`).join('');
+| {};
+      document.getElementById('chapter-readtime').textContent = s.readTime |
 
-      const questions = story.questions || [
-        'Wat heb je precies gelezen (proces, getallen, keten)?',
-        'Waar is dit goed voor / waar niet?',
-        'Wat kun jij hieruit toepassen?'
-      ];
-      document.getElementById('school-questions-list').innerHTML = questions.map(q => `<li>${escapeHTML(q)}</li>`).join('');
-      renderReflectionsList('school');
-    }
+| 'Leestijd: circa 3 min';
+      document.getElementById('story-title').textContent = s.title |
 
-    function nextStory() {
-      document.getElementById('school-ai-feedback').classList.add('hidden');
-      generateAIContent('school');
+| '';
+      document.getElementById('book-content').innerHTML = (s.paragraphs |
+
+| []).map(p => `<p>${esc(p)}</p>`).join('');
+      document.getElementById('school-questions-list').innerHTML = (s.questions |
+
+| []).map(q => `<li>${esc(q)}</li>`).join('');
+      document.getElementById('school-saved-list').innerHTML = (dataStore.schoolReflections |
+
+| []).slice(0, 6).map(item => `
+        <div class="p-3 rounded-2xl bg-[#000000]/75 text-xs space-y-1">
+          <div class="flex items-center justify-between"><span class="font-bold">${esc(item.topic)}</span><button onclick="deleteReflection(${item.id},'school')">&times;</button></div>
+          <p class="opacity-85">${esc(item.text)}</p>
+        </div>`).join('');
     }
 
     function renderSector() {
-      const idx = state.sectorIndex % SECTORS.length;
-      const sector = state.aiSector || SECTORS[idx];
-      document.getElementById('sector-counter').textContent = state.aiSector ? 'AI-GEGENEREERDE SECTOR • INVESTMENT BANKING' : `Sector ${idx + 1} • Investment Banking`;
-      document.getElementById('sector-headline').textContent = sector.headline;
-      document.getElementById('sector-intro').textContent = sector.intro;
-      document.getElementById('sector-why').textContent = sector.why;
+      const s = dataStore.sector |
 
-      const questions = sector.questions || [
-        'Wat is hier de sterkste moat of het grootste risico?',
-        'Welk type bedrijf/schakel is interessant en waarom?',
-        'Wat neem jij mee in je analyse?'
-      ];
-      document.getElementById('sector-questions-list').innerHTML = questions.map(q => `<li>${escapeHTML(q)}</li>`).join('');
-      renderWatchlist();
+| {};
+      document.getElementById('sector-headline').textContent = s.headline |
+
+| '';
+      document.getElementById('sector-intro').textContent = s.intro |
+
+| '';
+      document.getElementById('sector-why').textContent = s.why |
+
+| '';
+      document.getElementById('sector-questions-list').innerHTML = (s.questions |
+
+| []).map(q => `<li>${esc(q)}</li>`).join('');
+      document.getElementById('watchlist-items').innerHTML = (dataStore.watchlist |
+
+| []).slice(0, 6).map(item => `
+        <div class="p-3.5 rounded-2xl bg-[#263244] text-[#FFFFFF] flex items-start justify-between gap-2 text-xs">
+          <div><span class="font-bold block">${esc(item.sector)}</span><p class="opacity-85 mt-0.5">${esc(item.note)}</p></div>
+          <button onclick="deleteReflection(${item.id},'sector')" class="text-base px-1">&times;</button>
+        </div>`).join('');
     }
 
-    function nextSector() {
-      document.getElementById('sector-ai-feedback').classList.add('hidden');
-      generateAIContent('sector');
+    function renderNews() {
+      const n = dataStore.tradeNews;
+      if (!n) {
+        document.getElementById('news-date-label').textContent = 'Trade News • nog niet opgehaald';
+        document.getElementById('news-headline').textContent = 'Klik op Ververs voor live CNBC-nieuws';
+        document.getElementById('news-summary').textContent = 'De Worker haalt dit automatisch elke ochtend (07:00) en middag (14:30) op.';
+        document.getElementById('news-items-grid').innerHTML = '';
+        return;
+      }
+      document.getElementById('news-date-label').textContent = n.dateLabel |
+
+| n.source |
+| 'CNBC RSS';
+      document.getElementById('news-headline').textContent = n.headline |
+
+| 'Marktupdate';
+      document.getElementById('news-summary').textContent = n.summary |
+
+| '';
+      document.getElementById('news-items-grid').innerHTML = (n.items |
+
+| []).map(it => `
+        <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
+          <div class="text-[11px] opacity-70 uppercase font-semibold">${esc(it.tag |
+
+| 'NIEUWS')}</div>
+          <h3 class="text-sm font-bold">${esc(it.title |
+
+| '')}</h3>
+          <p class="text-xs opacity-85 leading-relaxed">${esc(it.body |
+
+| '')}</p>
+        </article>`).join('');
     }
+
+    function updateSidePanels() {
+      const day = dataStore.scheduleDays[dataStore.dayIndex];
+      const g1 = getGoalById(getGoalIdsForDay(day?.iso)[0]);
+      document.getElementById('rail-goal-subject').textContent = g1.subject;
+      document.getElementById('rail-goal-title').textContent = g1.title;
+      document.getElementById('rail-goal-summary').textContent = g1.summary;
+      document.getElementById('rail-goal-btn').onclick = () => openGoalModal(g1.id, 'goal-0');
+      document.getElementById('rail-sector-title').textContent = dataStore.sector.headline |
+
+| '';
+      document.getElementById('rail-sector-intro').textContent = dataStore.sector.intro |
+
+| '';
+      document.getElementById('rail-news-title').textContent = dataStore.tradeNews?.headline |
+
+| 'Trade News';
+      document.getElementById('rail-news-summary').textContent = dataStore.tradeNews?.summary |
+
+| 'Live CNBC RSS via Worker.';
+    }
+
+    function renderAll() {
+      applyContrastMode();
+      updateClocks();
+      renderAgenda();
+      renderSchoolStory();
+      renderSector();
+      renderNews();
+      [0, 1, 2].forEach(i => {
+        const box = document.getElementById(`rem-${i + 1}`);
+        if (box) box.checked = Boolean(dataStore.tradeChecks[i]);
+      });
+    }
+
+    function switchTab(tabName) {
+      if (!TAB_ORDER.includes(tabName)) tabName = 'agenda';
+      dataStore.activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`)?.classList.remove('hidden');
+      document.getElementById('header-page-title').textContent = TAB_TITLES[tabName];
+      TAB_ORDER.forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) btn.style.opacity = t === tabName ? '1' : '0.45';
+        const sb = document.getElementById(`side-nav-${t}`);
+        if (sb) {
+          sb.classList.toggle('bg-[#263244]', t === tabName);
+          sb.classList.toggle('text-[#FFFFFF]', t === tabName);
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeDay(delta) {
+      const next = dataStore.dayIndex + delta;
+      if (next >= 0 && next < dataStore.scheduleDays.length) {
+        dataStore.dayIndex = next;
+        saveLocalCache();
+        renderAgenda();
+      }
+    }
+
+    function toggleShowPastLessons() {
+      dataStore.showPastLessons = !dataStore.showPastLessons;
+      renderAgenda();
+    }
+
+    async function toggleDayTaskDone(iso, taskKey) {
+      if (!dataStore.doneTasksByDay[iso]) dataStore.doneTasksByDay[iso] = {};
+      dataStore.doneTasksByDay[iso][taskKey] = !dataStore.doneTasksByDay[iso][taskKey];
+      saveLocalCache();
+      renderAgenda();
+      try {
+        await apiFetch('/api/tasks/toggle', { method: 'POST', body: JSON.stringify({ iso, taskKey }) });
+      } catch (e) { console.warn('Taak sync mislukt:', e.message); }
+    }
+
+    async function drawNewGoalsForDay() {
+      const day = dataStore.scheduleDays[dataStore.dayIndex];
+      const filter = dataStore.settings.subjectFilter |
+
+| 'ALL';
+      const pool = filter === 'ALL' ? dataStore.goalsBank : dataStore.goalsBank.filter(g => g.subject === filter);
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const goalIds = [shuffled[0].id, (shuffled[1] |
+
+| shuffled[0]).id];
+      if (!dataStore.dailyStates[day.iso]) dataStore.dailyStates[day.iso] = {};
+      dataStore.dailyStates[day.iso].goalIds = goalIds;
+      saveLocalCache();
+      renderAgenda();
+      try { await apiFetch('/api/goals/set', { method: 'POST', body: JSON.stringify({ iso: day.iso, goalIds }) }); } catch {}
+    }
+
+    async function forceRefreshAIDayPlan() {
+      const day = dataStore.scheduleDays[dataStore.dayIndex];
+      document.getElementById('coach-day-plan').textContent = 'AI maakt nieuw dagplan…';
+      try {
+        const res = await apiFetch('/api/generate', { method: 'POST', body: JSON.stringify({ type: 'dayplan', dayIso: day.iso }) });
+        if (!dataStore.dailyStates[day.iso]) dataStore.dailyStates[day.iso] = {};
+        dataStore.dailyStates[day.iso].dayPlan = res;
+        saveLocalCache();
+        renderAgenda();
+      } catch (e) {
+        document.getElementById('coach-day-plan').textContent = `Fout: ${e.message}`;
+      }
+    }
+
+    async function triggerNowNudge() {
+      const day = dataStore.scheduleDays[dataStore.dayIndex];
+      const blocks = buildDayBlocks(day);
+      const plan = dataStore.dailyStates[day.iso]?.dayPlan?.phonePush |
+
+| buildLocalDayPlan(day, blocks);
+      try {
+        await apiFetch('/api/notify', { method: 'POST', body: JSON.stringify({ title: `Status ${day.label}`, message: plan }) });
+        showCoachAlert('Verstuurd', 'Melding is via je Worker naar je telefoon gestuurd.', 'Oké', () => {});
+      } catch (e) {
+        showCoachAlert('Fout bij versturen', e.message, 'Instellingen', openSettingsModal);
+      }
+    }
+
+    async function sendDayPlanToPhone() { await triggerNowNudge(); }
+    function planTomorrow() { changeDay(1); }
+    function startCurrentCoachBlock() { document.getElementById('coach-now-start-btn')?.click(); }
 
     async function generateAIContent(type) {
       const isSchool = type === 'school';
       const status = document.getElementById(isSchool ? 'school-ai-status' : 'sector-ai-status');
-      const button = document.getElementById(isSchool ? 'next-story-button' : 'next-sector-button');
-      if (!GEMINI_WORKER_URL || GEMINI_WORKER_URL.includes('VUL_HIER')) {
-        if (status) status.textContent = 'Gemini is nog niet gekoppeld.';
-        return;
-      }
-      if (status) status.textContent = 'Gemini maakt nieuwe inhoud…';
-      if (button) { button.disabled = true; button.textContent = 'Bezig met genereren…'; button.classList.add('opacity-60'); }
+      const btn = document.getElementById(isSchool ? 'next-story-button' : 'next-sector-button');
+      if (status) status.textContent = 'Gemini genereert…';
+      if (btn) btn.disabled = true;
       try {
-        const response = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type,
-            context: isSchool
-              ? 'Tuinbouw, agribusiness, agrologistiek, bodem, water, bemesting, plant en interne logistiek.'
-              : 'Investment banking en sectoranalyse. Kies een interessante sector en leg uit hoe de waardeketen, marges, moats en risico’s werken.'
-          })
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Gemini-aanvraag mislukt.');
-        if (isSchool) {
-          if (!data.title || !Array.isArray(data.paragraphs)) throw new Error('Gemini gaf geen geldig verhaal terug.');
-          state.aiStory = {
-            title: data.title,
-            paragraphs: data.paragraphs,
-            readTime: data.readTime || 'Leestijd: circa 3 min',
-            shortName: data.title,
-            takeaways: data.takeaways || [],
-            questions: data.questions || [
-              'Wat heb je precies gelezen (proces, getallen, keten)?',
-              'Waar is dit goed voor / waar niet?',
-              'Wat kun jij hieruit toepassen?'
-            ]
-          };
-          state.aiStoryLoaded = true;
-          renderSchoolStory();
-          if (status) status.textContent = 'Nieuw verhaal gemaakt door Gemini (opgeslagen).';
-        } else {
-          if (!data.headline || !data.intro || !data.why) throw new Error('Gemini gaf geen geldige sector terug.');
-          state.aiSector = {
-            ...data,
-            questions: data.questions || [
-              'Wat is hier de sterkste moat of het grootste risico?',
-              'Welk type bedrijf/schakel is interessant en waarom?',
-              'Wat neem jij mee in je analyse?'
-            ]
-          };
-          state.aiSectorLoaded = true;
-          renderSector();
-          updateSidePanels();
-          if (status) status.textContent = 'Nieuwe sectoranalyse gemaakt door Gemini (opgeslagen).';
-        }
-        saveState();
-      } catch (error) {
-        console.error(error);
-        if (status) status.textContent = `Genereren mislukt: ${error.message}`;
-      } finally {
-        if (button) {
-          button.disabled = false;
-          button.textContent = isSchool ? 'Genereer nieuw AI-verhaal (1 call) →' : 'Genereer nieuwe sector (1 call) →';
-          button.classList.remove('opacity-60');
-        }
-      }
+        const data = await apiFetch('/api/generate', { method: 'POST', body: JSON.stringify({ type }) });
+        if (isSchool) { dataStore.schoolStory = data; renderSchoolStory(); }
+        else { dataStore.sector = data; renderSector(); updateSidePanels(); }
+        saveLocalCache();
+        if (status) status.textContent = 'Opgeslagen in Cloudflare D1.';
+      } catch (e) {
+        if (status) status.textContent = `Mislukt: ${e.message}`;
+      } finally { if (btn) btn.disabled = false; }
     }
 
-    function saveReflection(kind = 'school') {
+    async function refreshTradeNews() {
+      const btn = document.getElementById('refresh-news-btn');
+      if (btn) btn.textContent = 'Laden…';
+      try {
+        const news = await apiFetch('/api/generate', { method: 'POST', body: JSON.stringify({ type: 'news' }) });
+        dataStore.tradeNews = news;
+        saveLocalCache();
+        renderNews();
+        updateSidePanels();
+      } catch (e) {
+        document.getElementById('news-summary').textContent = `Fout: ${e.message}`;
+      } finally { if (btn) btn.textContent = 'Ververs'; }
+    }
+
+    async function saveReflection(kind) {
       const isSector = kind === 'sector';
-      const inputEl = document.getElementById(isSector ? 'sector-note-input' : 'school-reflection-input');
-      const text = inputEl ? inputEl.value.trim() : '';
-      if (!text) {
-        showToast('Vul eerst in wat je hebt gelezen/geleerd');
-        return;
+      const input = document.getElementById(isSector ? 'sector-note-input' : 'school-reflection-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const topic = isSector ? (dataStore.sector.headline |
+
+| '').replace('Kijk eens naar ', '') : (dataStore.schoolStory.title |
+| '');
+      input.value = '';
+      try {
+        const res = await apiFetch('/api/reflections', { method: 'POST', body: JSON.stringify({ kind, topic, text }) });
+        if (isSector) dataStore.watchlist.unshift({ id: res.id |
+
+| Date.now(), sector: topic, note: text });
+        else dataStore.schoolReflections.unshift({ id: res.id |
+
+| Date.now(), topic, text });
+        saveLocalCache();
+        isSector ? renderSector() : renderSchoolStory();
+      } catch (e) {
+        showCoachAlert('Opslaan mislukt', e.message, 'Oké', () => {});
       }
-      if (isSector) {
-        const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
-        state.watchlist.unshift({
-          id: Date.now(),
-          sector: sector.headline.replace('Kijk eens naar ', ''),
-          note: text
-        });
-        inputEl.value = '';
-        saveState();
-        renderWatchlist();
-        showToast('Observatie opgeslagen!');
-        return;
-      }
-      const story = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
-      state.schoolReflections.unshift({
-        id: Date.now(),
-        topic: story.title,
-        text
-      });
-      inputEl.value = '';
-      saveState();
-      renderReflectionsList('school');
-      showToast('Antwoord opgeslagen!');
     }
 
-    function renderReflectionsList(kind = 'school') {
-      const el = document.getElementById('school-saved-list');
-      if (!el) return;
-      if (!state.schoolReflections || state.schoolReflections.length === 0) {
-        el.innerHTML = '';
-        return;
-      }
-      el.innerHTML = state.schoolReflections.slice(0, 5).map(item => `
-        <div class="p-3 rounded-2xl bg-[#000000]/75 text-xs space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="font-bold">${escapeHTML(item.topic)}</span>
-            <button onclick="deleteReflection(${item.id})" class="opacity-65 hover:opacity-100">&times;</button>
-          </div>
-          <p class="opacity-85 leading-relaxed">${escapeHTML(item.text)}</p>
-        </div>
-      `).join('');
-    }
-
-    function deleteReflection(id) {
-      state.schoolReflections = state.schoolReflections.filter(x => x.id !== id);
-      saveState();
-      renderReflectionsList('school');
-    }
-
-    function deleteWatchlistItem(id) {
-      state.watchlist = state.watchlist.filter(i => i.id !== id);
-      saveState();
-      renderWatchlist();
-    }
-
-    function renderWatchlist() {
-      const el = document.getElementById('watchlist-items');
-      if (!state.watchlist || state.watchlist.length === 0) {
-        el.innerHTML = '';
-        return;
-      }
-      el.innerHTML = state.watchlist.slice(0, 5).map(item => `
-        <div class="p-3.5 rounded-2xl bg-[#263244] text-[#FFFFFF] flex items-start justify-between gap-2 text-xs">
-          <div>
-            <span class="font-bold block">${escapeHTML(item.sector)}</span>
-            <p class="opacity-85 mt-0.5 leading-relaxed">${escapeHTML(item.note)}</p>
-          </div>
-          <button onclick="deleteWatchlistItem(${item.id})" class="opacity-70 hover:opacity-100 px-1 text-base">&times;</button>
-        </div>
-      `).join('');
+    async function deleteReflection(id, kind) {
+      if (kind === 'sector') dataStore.watchlist = dataStore.watchlist.filter(x => x.id !== id);
+      else dataStore.schoolReflections = dataStore.schoolReflections.filter(x => x.id !== id);
+      saveLocalCache();
+      kind === 'sector' ? renderSector() : renderSchoolStory();
+      try { await apiFetch(`/api/reflections/${id}`, { method: 'DELETE' }); } catch {}
     }
 
     async function checkReflectionWithAI(kind) {
       const isSchool = kind === 'school';
-      const inputEl = document.getElementById(isSchool ? 'school-reflection-input' : 'sector-note-input');
-      const feedbackEl = document.getElementById(isSchool ? 'school-ai-feedback' : 'sector-ai-feedback');
-      const btnEl = document.getElementById(isSchool ? 'school-check-ai-btn' : 'sector-check-ai-btn');
-      const answer = inputEl.value.trim();
-
-      if (!answer) {
-        showToast('Typ eerst wat je hebt gelezen of geleerd');
-        return;
-      }
-
-      const story = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
-      const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
-
-      feedbackEl.classList.remove('hidden');
-      feedbackEl.innerHTML = '<p class="opacity-75">AI checkt je antwoord…</p>';
-      if (btnEl) btnEl.disabled = true;
-
+      const input = document.getElementById(isSchool ? 'school-reflection-input' : 'sector-note-input');
+      const fb = document.getElementById(isSchool ? 'school-ai-feedback' : 'sector-ai-feedback');
+      const answer = input.value.trim();
+      if (!answer) return;
+      fb.classList.remove('hidden');
+      fb.textContent = 'AI checkt je antwoord…';
       try {
-        const res = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/generate', {
+        const data = await apiFetch('/api/generate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             type: 'check',
-            topic: isSchool ? story.title : sector.headline,
+            topic: isSchool ? dataStore.schoolStory.title : dataStore.sector.headline,
             answer,
-            referencePoints: isSchool ? (story.takeaways || []) : [sector.intro, sector.why]
+            referencePoints: isSchool ? (dataStore.schoolStory.takeaways |
+
+| []) : [dataStore.sector.intro, dataStore.sector.why]
           })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Check mislukt');
-        feedbackEl.innerHTML = `
-          <p class="font-bold">Coach-feedback:</p>
-          <p>${escapeHTML(data.feedback || '')}</p>
-          <p class="pt-1 font-semibold">Volgende checkvraag: ${escapeHTML(data.followUp || '')}</p>
-        `;
-      } catch (err) {
-        feedbackEl.innerHTML = `<p>Check mislukt: ${escapeHTML(err.message)}</p>`;
-      } finally {
-        if (btnEl) btnEl.disabled = false;
+        fb.innerHTML = `<p class="font-bold">Coach-feedback:</p><p>${esc(data.feedback)}</p><p class="pt-1 font-semibold">Vervolgvraag: ${esc(data.followUp)}</p>`;
+      } catch (e) { fb.textContent = `Check mislukt: ${e.message}`; }
+    }
+
+    function openGoalModal(goalId, taskKey) {
+      const g = getGoalById(goalId);
+      activeModalTaskKey = taskKey;
+      document.getElementById('gm-subject').textContent = g.subject;
+      document.getElementById('gm-title').textContent = g.title;
+      document.getElementById('gm-trigger').textContent = g.trigger;
+      document.getElementById('gm-summary').textContent = g.summary;
+      document.getElementById('gm-question').textContent = g.question;
+      const ans = document.getElementById('gm-answer-box');
+      ans.textContent = g.answer;
+      ans.classList.add('hidden');
+      document.getElementById('gm-reveal-btn').classList.remove('hidden');
+      document.getElementById('goal-modal').classList.remove('hidden');
+    }
+    function closeGoalModal() { document.getElementById('goal-modal').classList.add('hidden'); }
+    function revealGoalAnswer() {
+      document.getElementById('gm-answer-box').classList.remove('hidden');
+      document.getElementById('gm-reveal-btn').classList.add('hidden');
+    }
+    function swapSingleGoal() { drawNewGoalsForDay(); closeGoalModal(); }
+    function completeGoalFromModal() {
+      const day = dataStore.scheduleDays[dataStore.dayIndex];
+      if (activeModalTaskKey && day) toggleDayTaskDone(day.iso, activeModalTaskKey);
+      closeGoalModal();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('input-worker-url').value = authConfig.workerUrl |
+
+| DEFAULT_WORKER_URL;
+      document.getElementById('input-auth-token').value = authConfig.token |
+
+| '';
+      document.getElementById('input-break-mins').value = String(dataStore.settings.breakMins |
+
+| 45);
+      document.getElementById('input-lead-mins').value = String(dataStore.settings.leadMins |
+
+| 10);
+      document.getElementById('input-morning-time').value = dataStore.settings.morningBriefTime |
+
+| '06:30';
+      document.getElementById('input-subject-filter').value = dataStore.settings.subjectFilter |
+
+| 'ALL';
+      document.getElementById('input-sim-time').value = dataStore.simulatedTime |
+
+| '';
+      document.getElementById('input-sound-enabled').checked = Boolean(dataStore.settings.soundEnabled);
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function resetSimulatedTime() { document.getElementById('input-sim-time').value = ''; }
+
+    async function saveSettingsModal() {
+      authConfig.workerUrl = document.getElementById('input-worker-url').value.trim() |
+
+| DEFAULT_WORKER_URL;
+      authConfig.token = document.getElementById('input-auth-token').value.trim();
+      dataStore.simulatedTime = document.getElementById('input-sim-time').value |
+
+| '';
+      const newSettings = {
+        breakMins: Number(document.getElementById('input-break-mins').value) |
+
+| 45,
+        leadMins: Number(document.getElementById('input-lead-mins').value) |
+
+| 10,
+        morningBriefTime: document.getElementById('input-morning-time').value |
+
+| '06:30',
+        subjectFilter: document.getElementById('input-subject-filter').value |
+
+| 'ALL',
+        soundEnabled: document.getElementById('input-sound-enabled').checked,
+        lightMode: dataStore.settings.lightMode
+      };
+      dataStore.settings = newSettings;
+      saveLocalCache();
+      closeSettingsModal();
+      try {
+        await apiFetch('/api/settings', { method: 'POST', body: JSON.stringify(newSettings) });
+        await syncBootstrap();
+      } catch (e) {
+        renderAll();
       }
     }
 
-    function renderTradeChecks() {
-      [0, 1, 2].forEach(i => {
-        const box = document.getElementById(`rem-${i + 1}`);
-        if (box) box.checked = Boolean(state.tradeChecks[i]);
-      });
+    function showCoachAlert(title, sub, label, fn) {
+      currentCoachAction = fn;
+      document.getElementById('coach-alert-title').textContent = title;
+      document.getElementById('coach-alert-sub').textContent = sub;
+      document.getElementById('coach-alert-action').textContent = label |
+
+| 'Oké';
+      document.getElementById('coach-alert-banner').classList.remove('hidden');
     }
+    function dismissCoachAlert() { document.getElementById('coach-alert-banner').classList.add('hidden'); }
+    function actOnCoachAlert() { const fn = currentCoachAction; dismissCoachAlert(); if (fn) fn(); }
 
     function saveTradeChecks() {
-      state.tradeChecks = [
-        document.getElementById('rem-1').checked,
-        document.getElementById('rem-2').checked,
-        document.getElementById('rem-3').checked
-      ];
-      saveState();
+      dataStore.tradeChecks = [0, 1, 2].map(i => Boolean(document.getElementById(`rem-${i + 1}`)?.checked));
+      saveLocalCache();
     }
+
+    function updateTimerUI() {
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = `${String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:${String(timerSeconds % 60).padStart(2, '0')}`;
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timer-btn');
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; if (btn) btn.textContent = 'Start'; }
+      else {
+        if (btn) btn.textContent = 'Pauze';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) { timerSeconds--; updateTimerUI(); }
+          else { clearInterval(timerInterval); timerInterval = null; if (btn) btn.textContent = 'Start'; showCoachAlert('30 min klaar!', 'Schrijf kort op wat je geleerd hebt.', 'Naar vragen', () => switchTab('school')); }
+        }, 1000);
+      }
+    }
+    function resetTimer() { if (timerInterval) clearInterval(timerInterval); timerInterval = null; timerSeconds = 30 * 60; updateTimerUI(); const btn = document.getElementById('timer-btn'); if (btn) btn.textContent = 'Start'; }
+    function startFocusFromTab() { resetTimer(); switchTab('agenda'); toggleTimer(); }
 
     function toggleContrastMode() {
-      state.lightMode = !state.lightMode;
+      dataStore.settings.lightMode = !dataStore.settings.lightMode;
       applyContrastMode();
-      saveState();
+      saveLocalCache();
+      apiFetch('/api/settings', { method: 'POST', body: JSON.stringify({ lightMode: dataStore.settings.lightMode }) }).catch(() => {});
     }
-
     function applyContrastMode() {
-      const frame = document.getElementById('agenda-frame');
-
-      if (state.lightMode) {
-        document.body.classList.add('light-mode');
-        if (frame) {
-          frame.className = 'rounded-[34px] border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] overflow-hidden divide-y divide-[#263244]';
-        }
-        TAB_ORDER.forEach(t => {
-          const btn = document.getElementById(`nav-${t}`);
-          if (!btn) return;
-          btn.classList.remove('text-[#FFFFFF]');
-          btn.classList.add('text-[#000000]');
-        });
-      } else {
-        document.body.classList.remove('light-mode');
-        if (frame) {
-          frame.className = 'rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] text-[#FFFFFF] overflow-hidden divide-y divide-[#263244]';
-        }
-        TAB_ORDER.forEach(t => {
-          const btn = document.getElementById(`nav-${t}`);
-          if (!btn) return;
-          btn.classList.remove('text-[#000000]');
-          btn.classList.add('text-[#FFFFFF]');
-        });
-      }
-      // Layout blijft via #app-shell CSS (niet className overschrijven)
-      switchTab(state.activeTab);
+      document.body.classList.toggle('light-mode', Boolean(dataStore.settings.lightMode));
     }
 
-    function showToast(_msg) {
-      // Toast uitgeschakeld op verzoek
+    function esc(str) {
+      return String(str |
+
+| '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
-    function escapeHTML(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      state.activeTab = 'agenda';
-
-      const realToday = getEffectiveNow().todayIso;
-      const foundTodayIdx = SCHEDULE_DAYS.findIndex(d => d.iso === realToday);
-      if (foundTodayIdx !== -1) {
-        state.dayIndex = foundTodayIdx;
-      }
-
-      applyContrastMode();
-      updateClocksAndDeviceLabel();
-      renderAgenda();
-      renderSchoolStory();
-      renderSector();
-      renderTradeChecks();
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadLocalCache();
+      renderAll();
       updateTimerUI();
-      switchTab('agenda');
 
-      setTimeout(() => syncToWorker(), 1200);
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      const goalParam = params.get('goal');
+      if (tabParam && TAB_ORDER.includes(tabParam)) switchTab(tabParam);
+      else switchTab('agenda');
 
-      setInterval(() => {
-        updateClocksAndDeviceLabel();
-        renderAgenda();
-      }, 30000);
+      await syncBootstrap();
 
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-          updateClocksAndDeviceLabel();
-          renderAgenda();
-        }
-      });
+      if (goalParam) {
+        const day = dataStore.scheduleDays[dataStore.dayIndex];
+        const goalIds = getGoalIdsForDay(day?.iso);
+        const slot = goalIds[1] === goalParam ? 'goal-1' : 'goal-0';
+        openGoalModal(goalParam, slot);
+      }
+
+      setInterval(() => { updateClocks(); renderAgenda(); }, 30000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) syncBootstrap(); });
     });
   </script>
 </body>
