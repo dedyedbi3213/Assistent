@@ -1,8 +1,23 @@
 {
-  "name": "assistant",
+  "name": "assistent",
   "main": "worker.js",
   "compatibility_date": "2026-12-10",
   "triggers": {
-    "crons": ["*/10 7-22 * * *"]
+    // Draait in UTC: 04:00–22:55 UTC = 05:00–23:55 CET (winter) / 06:00–00:55 CEST (zomer)
+    "crons": ["*/5 4-22 * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "assistent-db",
+      "database_id": "VUL_HIER_JE_DATABASE_ID_IN"
+    }
+  ],
+  "vars": {
+    // Pas aan naar het exacte domein waarop jouw index.html draait (bijv. https://jouw-site.pages.dev)
+    "ALLOWED_ORIGIN": "*",
+    "APP_URL": "https://VUL_HIER_JE_FRONTEND_URL_IN",
+    "WORKER_URL": "https://assistent.raven12schrama.workers.dev",
+    "RSS_URL": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"
   }
 }
