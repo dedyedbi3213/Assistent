@@ -1,3 +1,10 @@
+// =====================================================================
+// Mijn Assistent — Worker v2
+// - De app synct haar instellingen naar KV (/sync)
+// - De cron leest die instellingen en stuurt meldingen, ook als de app dicht is
+// - Eén bron voor pushes: de cron (de app stuurt niet meer automatisch)
+// =====================================================================
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -6,7 +13,6 @@ const CORS_HEADERS = {
 
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
-// Vaste schoollessen op basis van de dagagenda (tijden in HH:MM)
 const SCHEDULE_LESSONS_BY_ISO = {
   "2026-12-15": [
     { title: "Project Interne Logistiek: Excursie", sub: "Peter van Schie • Extern", start: "08:30", end: "12:00" },
@@ -67,14 +73,19 @@ const SCHEDULE_LESSONS_BY_ISO = {
   ],
 };
 
+// ---------- helpers ----------
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      ...CORS_HEADERS,
-    },
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS },
   });
+}
+
+// Optioneel: zet een secret APP_SECRET; dan moet elke aanroep "Authorization: Bearer <secret>" meesturen.
+function isAuthorized(request, env) {
+  if (!env.APP_SECRET) return true;
+  const header = request.headers.get("Authorization") || "";
+  return header === `Bearer ${env.APP_SECRET}`;
 }
 
 function parseJsonLoose(rawText) {
@@ -86,100 +97,81 @@ function parseJsonLoose(rawText) {
   try {
     return JSON.parse(cleaned);
   } catch {
-    const start = cleaned.indexOf("{");
-    const end = cleaned.lastIndexOf("}");
-    if (start !== -1 && end !== -1 && end > start) {
-      return JSON.parse(cleaned.slice(start, end + 1));
-    }
+    const s = cleaned.indexOf("{");
+    const e = cleaned.lastIndexOf("}");
+    if (s !== -1 && e > s) return JSON.parse(cleaned.slice(s, e + 1));
     throw new Error("Kon geen geldige JSON uit het Gemini-antwoord halen.");
   }
 }
 
 async function callGeminiJson(apiKey, prompt) {
-  const endpoint =
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.65,
-        maxOutputTokens: 1024,
-        responseMimeType: "application/json",
-      },
+      generationConfig: { temperature: 0.65, maxOutputTokens: 1024, responseMimeType: "application/json" },
     }),
   });
-
   const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(payload?.error?.message || `Gemini HTTP ${res.status}`);
-  }
-
+  if (!res.ok) throw new Error(payload?.error?.message || `Gemini HTTP ${res.status}`);
   const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   return parseJsonLoose(text);
 }
 
-async function sendNtfy(topic, title, message) {
+async function sendNtfy(topic, title, message, extraHeaders = {}) {
   const cleanTopic = String(topic || "").trim();
-  if (!cleanTopic) {
-    throw new Error("Geen ntfy-topic opgegeven.");
-  }
-
-  const url = `https://ntfy.sh/${encodeURIComponent(cleanTopic)}`;
-  const res = await fetch(url, {
+  if (!cleanTopic) throw new Error("Geen ntfy-topic opgegeven.");
+  const res = await fetch(`https://ntfy.sh/${encodeURIComponent(cleanTopic)}`, {
     method: "POST",
     headers: {
       Title: String(title || "Mijn Assistent").replace(/[^\x20-\x7E]/g, "-").slice(0, 120),
       Priority: "default",
+      ...extraHeaders,
     },
     body: String(message || "").slice(0, 1500),
   });
-
-  if (!res.ok) {
-    throw new Error(`ntfy HTTP ${res.status}`);
-  }
+  if (!res.ok) throw new Error(`ntfy HTTP ${res.status}`);
 }
 
 function toMins(hhmm) {
   const [h, m] = String(hhmm || "00:00").split(":").map(Number);
   return h * 60 + m;
 }
-
 function toHHMM(mins) {
-  const h = Math.floor(mins / 60) % 24;
-  const m = mins % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  return `${String(Math.floor(mins / 60) % 24).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
 }
 
 function getAmsterdamNowParts(date = new Date()) {
   const fmt = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Amsterdam",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    weekday: "short",
-    hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", weekday: "short", hour12: false,
   });
-  const parts = Object.fromEntries(
-    fmt
-      .formatToParts(date)
-      .filter((p) => p.type !== "literal")
-      .map((p) => [p.type, p.value])
-  );
-  const iso = `${parts.year}-${parts.month}-${parts.day}`;
-  const currentMins = Number(parts.hour) * 60 + Number(parts.minute);
+  const p = Object.fromEntries(fmt.formatToParts(date).filter((x) => x.type !== "literal").map((x) => [x.type, x.value]));
+  const hour = Number(p.hour) % 24; // sommige runtimes geven "24" om middernacht
+  const currentMins = hour * 60 + Number(p.minute);
   const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  const weekday = weekdayMap[parts.weekday] ?? date.getUTCDay();
-  return { iso, currentMins, hhmm: toHHMM(currentMins), weekday };
+  return { iso: `${p.year}-${p.month}-${p.day}`, currentMins, hhmm: toHHMM(currentMins), weekday: weekdayMap[p.weekday] ?? 0 };
 }
 
-function buildScheduledBlocksForDate(iso, weekday) {
-  const isWeekend = weekday === 0 || weekday === 6;
-  if (isWeekend) return [];
+// ---------- dagblokken: spiegel van buildDayBlocks() in de app ----------
+const DEFAULT_CFG = {
+  breakMins: 45,
+  leadMins: 10,
+  ntfyTopic: "",
+  goals: [
+    { title: "Klantorder-ontkoppelpunt (KOOP) & Push vs. Pull", subject: "Agrologistiek", trigger: "Begin met mindmap van de keten voor en na het KOOP" },
+    { title: "Basisbegrippen: pH, EC, CEC en Veldcapaciteit (pF-curve)", subject: "Bodem, water & bemesting", trigger: "Begin met samenvatting van de getallen en pF-waarden" },
+  ],
+  storyTitle: "De Tulp",
+  sectorTitle: "AI & Datacenter Infrastructuur",
+  dayPlans: {},
+};
+
+function buildBlocksForDate(iso, weekday, cfg) {
+  if (weekday === 0 || weekday === 6) return [];
 
   const lessons = SCHEDULE_LESSONS_BY_ISO[iso] || [];
   const isFootballDay = weekday === 2 || weekday === 4;
@@ -189,241 +181,230 @@ function buildScheduledBlocksForDate(iso, weekday) {
   if (lessons.length > 0) {
     for (const l of lessons) {
       lastEnd = Math.max(lastEnd, toMins(l.end));
-      blocks.push({
-        title: l.title,
-        sub: l.sub,
-        startMins: toMins(l.start),
-        endMins: toMins(l.end),
-        start: l.start,
-        end: l.end,
-      });
+      blocks.push({ title: l.title, sub: l.sub, startMins: toMins(l.start), endMins: toMins(l.end), start: l.start, end: l.end });
     }
   } else {
     lastEnd = 17 * 60;
-    blocks.push({
-      title: "Werk",
-      sub: "Vaste werkdag",
-      startMins: 360,
-      endMins: 1020,
-      start: "06:00",
-      end: "17:00",
-    });
+    blocks.push({ title: "Werk", sub: "Vaste werkdag", startMins: 360, endMins: 1020, start: "06:00", end: "17:00" });
   }
 
-  const breakStart = lastEnd;
-  const breakEnd = breakStart + 45;
-  blocks.push({
-    title: "Rust & opladen (45 min)",
-    sub: "Eten, lopen, even niks",
-    startMins: breakStart,
-    endMins: breakEnd,
-    start: toHHMM(breakStart),
-    end: toHHMM(breakEnd),
-  });
-
-  let cursor = breakEnd;
-  const studyItems = [
-    { title: "Focusblok 1 — Leerdoel & samenvatting", sub: "25 min gerichte verdieping" },
-    { title: "Micro-pauze (8 min)", sub: "Even strekken en water" },
-    { title: "Focusblok 2 — Keten / Sector / Toetsvragen", sub: "25 min actief oefenen" },
+  const [g1, g2] = cfg.goals;
+  let tasks = [
+    { title: `Leerdoel 1 — ${g1.title}`, sub: `${g1.subject} • ${g1.trigger}` },
+    { title: `Leerdoel 2 — ${g2.title}`, sub: `${g2.subject} • ${g2.trigger}` },
+    { title: `Keten leren — ${cfg.storyTitle}`, sub: "Lees + beantwoord de terugkoppelvragen (25 min)" },
+    { title: `Sector leren — ${cfg.sectorTitle}`, sub: "Analyseer + schrijf kort verslag (25 min)" },
   ];
 
-  for (const item of studyItems) {
-    const dur = item.title.startsWith("Micro-pauze") ? 8 : 25;
-    if (isFootballDay && cursor + dur > 19 * 60) break;
-    blocks.push({
-      title: item.title,
-      sub: item.sub,
-      startMins: cursor,
-      endMins: cursor + dur,
-      start: toHHMM(cursor),
-      end: toHHMM(cursor + dur),
-    });
-    cursor += dur;
+  let actualBreak = cfg.breakMins;
+  const micro = 8;
+  if (isFootballDay) {
+    const available = 19 * 60 - lastEnd;
+    const perTask = 25 + micro;
+    if (available < actualBreak + tasks.length * perTask) {
+      actualBreak = Math.min(actualBreak, 25);
+      const maxTasks = Math.max(1, Math.floor((available - actualBreak) / perTask));
+      tasks = tasks.slice(0, maxTasks);
+    }
+  } else if (tasks.length > 3) {
+    tasks = tasks.slice(0, 3);
   }
+
+  let cursor = lastEnd;
+  blocks.push({
+    title: `Rust & opladen (${actualBreak} min)`,
+    sub: "Eten, lopen, even niks — dit is verplicht herstel",
+    startMins: cursor, endMins: cursor + actualBreak, start: toHHMM(cursor), end: toHHMM(cursor + actualBreak),
+  });
+  cursor += actualBreak;
+
+  tasks.forEach((t, idx) => {
+    blocks.push({ title: t.title, sub: t.sub, startMins: cursor, endMins: cursor + 25, start: toHHMM(cursor), end: toHHMM(cursor + 25) });
+    cursor += 25;
+    if (idx < tasks.length - 1) {
+      blocks.push({
+        title: `Micro-pauze (${micro} min)`,
+        sub: "Even strekken, water, scherm weg — voorkomt vermoeidheid",
+        startMins: cursor, endMins: cursor + micro, start: toHHMM(cursor), end: toHHMM(cursor + micro),
+      });
+      cursor += micro;
+    }
+  });
 
   if (isFootballDay) {
-    blocks.push({
-      title: "Voetbal",
-      sub: "Vaste trainings- / wedstrijdavond",
-      startMins: 19 * 60,
-      endMins: 23 * 60,
-      start: "19:00",
-      end: "23:00",
-    });
+    blocks.push({ title: "Voetbal", sub: "Vaste trainings- / wedstrijdavond", startMins: 1140, endMins: 1380, start: "19:00", end: "23:00" });
   }
-
   return blocks;
 }
 
+function summarizeDay(blocks) {
+  const main = blocks.filter((b) => !b.title.startsWith("Micro-pauze"));
+  return main.map((b) => `${b.start} ${b.title}`).join(" | ");
+}
+
+async function loadConfig(env) {
+  if (!env.STATE) return { ...DEFAULT_CFG, ntfyTopic: String(env.NTFY_TOPIC || "") };
+  const stored = await env.STATE.get("config", "json");
+  const cfg = { ...DEFAULT_CFG, ...(stored || {}) };
+  if (!Array.isArray(cfg.goals) || cfg.goals.length < 2) cfg.goals = DEFAULT_CFG.goals;
+  cfg.breakMins = Number(cfg.breakMins) || 45;
+  cfg.leadMins = Number(cfg.leadMins) || 10;
+  cfg.ntfyTopic = String(cfg.ntfyTopic || env.NTFY_TOPIC || "").trim();
+  return cfg;
+}
+
+// ---------- endpoints ----------
+async function handleSync(request, env) {
+  if (!env.STATE) return jsonResponse({ error: "KV-binding STATE ontbreekt." }, 500);
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object") return jsonResponse({ error: "Ongeldige JSON." }, 400);
+
+  const goals = Array.isArray(body.goals) ? body.goals.slice(0, 2).map((g) => ({
+    title: String(g?.title || "").slice(0, 160),
+    subject: String(g?.subject || "").slice(0, 80),
+    trigger: String(g?.trigger || "").slice(0, 200),
+  })) : DEFAULT_CFG.goals;
+
+  const dayPlans = {};
+  if (body.dayPlans && typeof body.dayPlans === "object") {
+    for (const [iso, txt] of Object.entries(body.dayPlans).slice(-14)) {
+      dayPlans[String(iso).slice(0, 10)] = String(txt || "").slice(0, 600);
+    }
+  }
+
+  const cfg = {
+    breakMins: [30, 45, 60].includes(Number(body.breakMins)) ? Number(body.breakMins) : 45,
+    leadMins: [5, 10, 15].includes(Number(body.leadMins)) ? Number(body.leadMins) : 10,
+    ntfyTopic: String(body.ntfyTopic || "").trim().slice(0, 100),
+    goals: goals.length === 2 ? goals : DEFAULT_CFG.goals,
+    storyTitle: String(body.storyTitle || DEFAULT_CFG.storyTitle).slice(0, 120),
+    sectorTitle: String(body.sectorTitle || DEFAULT_CFG.sectorTitle).slice(0, 120),
+    dayPlans,
+    updatedAt: new Date().toISOString(),
+  };
+  await env.STATE.put("config", JSON.stringify(cfg));
+  return jsonResponse({ ok: true, updatedAt: cfg.updatedAt });
+}
+
 async function handleGenerate(request, env) {
-  if (!env.GEMINI_API_KEY) {
-    return jsonResponse(
-      { error: "GEMINI_API_KEY ontbreekt in Runtime variables and secrets." },
-      500
-    );
-  }
+  if (!env.GEMINI_API_KEY) return jsonResponse({ error: "GEMINI_API_KEY ontbreekt in Runtime variables and secrets." }, 500);
+  const body = await request.json().catch(() => null);
+  if (!body) return jsonResponse({ error: "Ongeldige JSON in verzoek." }, 400);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: "Ongeldige JSON in verzoek." }, 400);
-  }
-
-  const type = body?.type || "school";
-  const context = String(body?.context || "").trim();
+  const type = body.type || "school";
+  const context = String(body.context || "").trim();
+  let prompt;
 
   if (type === "dayplan") {
-    const prompt = context || "Maak een kort dagplan in het Nederlands.";
-    const parsed = await callGeminiJson(env.GEMINI_API_KEY, prompt);
-    return jsonResponse(parsed);
-  }
-
-  if (type === "check") {
-    const topic = String(body?.topic || "Onderwerp");
-    const answer = String(body?.answer || "");
-    const refPoints = Array.isArray(body?.referencePoints)
-      ? body.referencePoints.join(" | ")
-      : "";
-    const prompt = [
+    prompt = context || "Maak een kort dagplan in het Nederlands.";
+  } else if (type === "check") {
+    const topic = String(body.topic || "Onderwerp");
+    const answer = String(body.answer || "");
+    const refPoints = Array.isArray(body.referencePoints) ? body.referencePoints.join(" | ") : "";
+    prompt = [
       "Je bent een scherpe, behulpzame studiecoach in het Nederlands.",
       `Onderwerp: ${topic}`,
       refPoints ? `Kernpunten: ${refPoints}` : "",
       `Antwoord van de student: ${answer}`,
       "Geef uitsluitend geldige JSON terug:",
       '{"feedback":"Korte, eerlijke terugkoppeling (2-4 zinnen) wat goed is en wat scherper kan.","followUp":"Eén gerichte vervolgvraag om verder te verdiepen."}',
-    ]
-      .filter(Boolean)
-      .join("\n");
-    const parsed = await callGeminiJson(env.GEMINI_API_KEY, prompt);
-    return jsonResponse(parsed);
-  }
-
-  if (type === "sector") {
-    const prompt = [
+    ].filter(Boolean).join("\n");
+  } else if (type === "sector") {
+    prompt = [
       "Schrijf in het Nederlands een beknopte, scherpe sectoranalyse voor een student met interesse in investment banking.",
       context ? `Focus: ${context}` : "",
       "Geef uitsluitend geldige JSON terug:",
       '{"headline":"Kijk eens naar <Sectornaam>","intro":"2-3 zinnen over hoe de sector en waardeketen werken.","why":"2-3 zinnen waarom dit interessant is voor analyse (moats, marges, risico\'s).","questions":["Vraag 1","Vraag 2","Vraag 3"]}',
-    ]
-      .filter(Boolean)
-      .join("\n");
-    const parsed = await callGeminiJson(env.GEMINI_API_KEY, prompt);
-    return jsonResponse(parsed);
+    ].filter(Boolean).join("\n");
+  } else {
+    prompt = [
+      "Schrijf in het Nederlands een boeiend, beknopt hoofdstuk (3 alinea's) voor een hbo-student.",
+      context ? `Focus: ${context}` : "Focus: tuinbouw, agribusiness, logistiek of plant/bodem.",
+      "Geef uitsluitend geldige JSON terug:",
+      '{"title":"Titel van het hoofdstuk","readTime":"Leestijd: circa 3 min","paragraphs":["Alinea 1...","Alinea 2...","Alinea 3..."],"takeaways":["Kernpunt 1","Kernpunt 2","Kernpunt 3"],"questions":["Terugkoppelvraag 1","Terugkoppelvraag 2","Terugkoppelvraag 3"]}',
+    ].filter(Boolean).join("\n");
   }
 
-  // school (default)
-  const prompt = [
-    "Schrijf in het Nederlands een boeiend, beknopt hoofdstuk (3 alinea's) voor een hbo-student.",
-    context
-      ? `Focus: ${context}`
-      : "Focus: tuinbouw, agribusiness, logistiek of plant/bodem.",
-    "Geef uitsluitend geldige JSON terug:",
-    '{"title":"Titel van het hoofdstuk","readTime":"Leestijd: circa 3 min","paragraphs":["Alinea 1...","Alinea 2...","Alinea 3..."],"takeaways":["Kernpunt 1","Kernpunt 2","Kernpunt 3"],"questions":["Terugkoppelvraag 1","Terugkoppelvraag 2","Terugkoppelvraag 3"]}',
-  ]
-    .filter(Boolean)
-    .join("\n");
-  const parsed = await callGeminiJson(env.GEMINI_API_KEY, prompt);
-  return jsonResponse(parsed);
+  return jsonResponse(await callGeminiJson(env.GEMINI_API_KEY, prompt));
 }
 
 async function handleNotify(request, env) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: "Ongeldige JSON in verzoek." }, 400);
-  }
-
-  const topic = String(body?.topic || env.NTFY_TOPIC || "").trim();
-  const title = String(body?.title || "Mijn Assistent").trim();
-  const message = String(body?.message || "").trim();
-
-  if (!topic) {
-    return jsonResponse({ error: "Geen ntfy-topic opgegeven." }, 400);
-  }
-  if (!message) {
-    return jsonResponse({ error: "Geen berichttekst opgegeven." }, 400);
-  }
-
+  const body = await request.json().catch(() => null);
+  if (!body) return jsonResponse({ error: "Ongeldige JSON in verzoek." }, 400);
+  const cfg = await loadConfig(env);
+  const topic = String(body.topic || cfg.ntfyTopic || "").trim();
+  const title = String(body.title || "Mijn Assistent").trim();
+  const message = String(body.message || "").trim();
+  if (!topic) return jsonResponse({ error: "Geen ntfy-topic opgegeven." }, 400);
+  if (!message) return jsonResponse({ error: "Geen berichttekst opgegeven." }, 400);
   await sendNtfy(topic, title, message);
-  return jsonResponse({ ok: true, topic });
+  return jsonResponse({ ok: true });
+}
+
+// ---------- cron ----------
+async function runCron(event, env) {
+  const cfg = await loadConfig(env);
+  if (!cfg.ntfyTopic) return;
+
+  const now = getAmsterdamNowParts(new Date(event.scheduledTime || Date.now()));
+  const blocks = buildBlocksForDate(now.iso, now.weekday, cfg);
+  if (!blocks.length) return;
+
+  const once = async (key, ttlSec) => {
+    if (!env.STATE) return true; // zonder KV: geen dedupe mogelijk
+    if (await env.STATE.get(key)) return false;
+    await env.STATE.put(key, "1", { expirationTtl: ttlSec });
+    return true;
+  };
+
+  // 1) Ochtendplan: eerste tick na 07:00 (lokaal), één keer per dag
+  if (now.currentMins >= 7 * 60 && now.currentMins < 10 * 60) {
+    if (await once(`morning:${now.iso}`, 86400)) {
+      const plan = cfg.dayPlans?.[now.iso] || summarizeDay(blocks);
+      await sendNtfy(cfg.ntfyTopic, `Vandaag (${now.iso})`, plan, { Tags: "sunrise" });
+    }
+  }
+
+  // 2) Vooraankondiging: blok start over (leadMins-5, leadMins] minuten → precies één tick per blok
+  const tick = 5;
+  const upcoming = blocks.find((b) => {
+    const diff = b.startMins - now.currentMins;
+    return diff <= cfg.leadMins && diff > cfg.leadMins - tick && diff > 0;
+  });
+  if (upcoming && (await once(`lead:${now.iso}:${upcoming.start}:${upcoming.title}`, 7200))) {
+    const minsUntil = upcoming.startMins - now.currentMins;
+    await sendNtfy(
+      cfg.ntfyTopic,
+      `Over ${minsUntil} min: ${upcoming.title}`,
+      `${upcoming.start}-${upcoming.end} - ${upcoming.sub}`
+    );
+  }
 }
 
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
-    }
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    const routes = { "/generate": handleGenerate, "/notify": handleNotify, "/sync": handleSync };
 
-    if (path === "/generate") {
+    if (routes[path]) {
       if (request.method !== "POST") {
-        return jsonResponse(
-          { error: `Methode ${request.method} is niet toegestaan op /generate.` },
-          405
-        );
+        return jsonResponse({ error: `Methode ${request.method} is niet toegestaan op ${path}.` }, 405);
       }
+      if (!isAuthorized(request, env)) return jsonResponse({ error: "Niet geautoriseerd." }, 401);
       try {
-        return await handleGenerate(request, env);
+        return await routes[path](request, env);
       } catch (err) {
-        return jsonResponse(
-          { error: err?.message || "Onbekende fout bij genereren." },
-          500
-        );
+        return jsonResponse({ error: err?.message || "Onbekende fout." }, 500);
       }
     }
 
-    if (path === "/notify") {
-      if (request.method !== "POST") {
-        return jsonResponse(
-          { error: `Methode ${request.method} is niet toegestaan op /notify.` },
-          405
-        );
-      }
-      try {
-        return await handleNotify(request, env);
-      } catch (err) {
-        return jsonResponse(
-          { error: err?.message || "Onbekende fout bij /notify." },
-          500
-        );
-      }
-    }
-
-    return jsonResponse({
-      ok: true,
-      service: "assistant-worker",
-      endpoints: ["/generate", "/notify"],
-    });
+    return jsonResponse({ ok: true, service: "assistant-worker", endpoints: Object.keys(routes) });
   },
 
   async scheduled(event, env, ctx) {
-    const topic = String(env.NTFY_TOPIC || "").trim();
-    if (!topic) return;
-
-    const now = getAmsterdamNowParts(new Date(event.scheduledTime || Date.now()));
-    const blocks = buildScheduledBlocksForDate(now.iso, now.weekday);
-    if (!blocks.length) return;
-
-    // Venster 1..10 min voor aanvang voorkomt dubbele meldingen bij een 10-minuten cron
-    const upcoming = blocks.find((b) => {
-      const diff = b.startMins - now.currentMins;
-      return diff >= 1 && diff <= 10;
-    });
-
-    if (upcoming) {
-      const minsUntil = upcoming.startMins - now.currentMins;
-      ctx.waitUntil(
-        sendNtfy(
-          topic,
-          `Over ${minsUntil} min: ${upcoming.title}`,
-          `${upcoming.start}-${upcoming.end} - ${upcoming.sub}`
-        )
-      );
-    }
+    ctx.waitUntil(runCron(event, env).catch((e) => console.error("cron fout:", e?.message || e)));
   },
 };
